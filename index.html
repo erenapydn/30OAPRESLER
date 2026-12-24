@@ -250,4 +250,979 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div class="sm:col-span-2">
             <label class="lbl">Metrekare (m²)</label>
-            <input id="discM2" type="number" step="0
+            <input id="discM2" type="number" step="0.01" min="0" class="inp font-bold" placeholder="Örn: 230000" />
+          </div>
+          <button id="discAddBtn" type="button" onclick="addDiscQueue()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 px-4 rounded-xl">+ Listeye Ekle</button>
+        </div>
+
+        <div id="discQueueWrap" class="hidden space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="text-xs font-bold text-slate-600">Kaydedilecek Disk Listesi:</div>
+          <div id="discQueueList" class="space-y-1.5"></div>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button id="saveBtn-disc" onclick="saveDisc()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow">💾 Disk Değişim Kaydet</button>
+        </div>
+      </div>
+
+      <div class="card p-5 space-y-3">
+        <h3 class="text-sm font-extrabold">Kaydedilen Disk Değişimleri (Düzenle / Sil)</h3>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-500 uppercase border-b"><tr><th class="p-2.5">Tarih / Vardiya</th><th class="p-2.5">Pres</th><th class="p-2.5">Disk</th><th class="p-2.5 text-right">m²</th><th class="p-2.5 text-right">İşlem</th></tr></thead><tbody id="myBody-disc" class="divide-y"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 3. PERİYODİK BAKIM -->
+    <section id="sec-maint" class="hidden space-y-4">
+      <div class="card p-5 space-y-4">
+        <div id="editBanner-maint" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs font-bold">
+          <span>✏️ DÜZENLEME MODU AKTİF — Seçili bakım çizelgesini güncelliyorsunuz.</span>
+          <button type="button" onclick="cancelEdit('maint')" class="underline">İptal Et</button>
+        </div>
+        <h2 class="text-base font-extrabold">Periyodik Bakım Çizelgesi (X İşaretlemeli)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="lbl">Tarih Yaz (GG.AA.YYYY)</label><input id="maintDateTR" type="text" maxlength="10" oninput="onTRDateInput('maintDateTR','maintDate')" class="inp font-mono" placeholder="24.12.2026" /></div>
+          <div><label class="lbl">Takvimden Seç</label><input id="maintDate" type="date" onchange="onISODateInput('maintDate','maintDateTR')" class="inp" /></div>
+          <div><label class="lbl">Pres / Hat</label><select id="maintPress" class="inp press-sel"></select></div>
+        </div>
+
+        <div id="maintBoxes" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+
+        <div>
+          <label class="lbl">Bakım Notu / Açıklama</label>
+          <textarea id="maintNote" rows="3" class="inp" placeholder="Açıklanması gereken bir durum varsa buraya yazabilirsiniz..."></textarea>
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button id="saveBtn-maint" onclick="saveMaint()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow">💾 Bakım Çizelgesini Kaydet</button>
+        </div>
+      </div>
+
+      <div class="card p-5 space-y-3">
+        <h3 class="text-sm font-extrabold">Kaydedilen Bakım Çizelgeleri (Düzenle / Sil)</h3>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-500 uppercase border-b"><tr><th class="p-2.5">Tarih</th><th class="p-2.5">Pres</th><th class="p-2.5">Yapılanlar (X)</th><th class="p-2.5">Not</th><th class="p-2.5 text-right">İşlem</th></tr></thead><tbody id="myBody-maint" class="divide-y"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 4. ÇALIŞAN SİLOLAR -->
+    <section id="sec-silo" class="hidden space-y-4">
+      <div class="card p-5 space-y-4">
+        <div id="editBanner-silo" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs font-bold">
+          <span>✏️ DÜZENLEME MODU AKTİF — Seçili silo kaydını güncelliyorsunuz.</span>
+          <button type="button" onclick="cancelEdit('silo')" class="underline">İptal Et</button>
+        </div>
+        <h2 class="text-base font-extrabold">Çalışan Silolar (8 Adet Silo Kutusu)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="lbl">Tarih</label><input id="siloDate" type="date" class="inp" /></div>
+          <div>
+            <label class="lbl">Vardiya</label>
+            <select id="siloShift" class="inp">
+              <option>08:00 - 16:00</option><option>16:00 - 24:00</option><option>00:00 - 08:00</option>
+            </select>
+          </div>
+          <div><label class="lbl">Pres / Hat</label><select id="siloPress" class="inp press-sel"></select></div>
+        </div>
+
+        <div id="siloInputs" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button id="saveBtn-silo" onclick="saveSilo()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow">💾 Silo Bilgilerini Kaydet</button>
+        </div>
+      </div>
+
+      <div class="card p-5 space-y-3">
+        <h3 class="text-sm font-extrabold">Kaydedilen Silo Bilgileri (Düzenle / Sil)</h3>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-500 uppercase border-b"><tr><th class="p-2.5">Tarih / Vardiya</th><th class="p-2.5">Pres</th><th class="p-2.5">Çalışan Silolar (1–8)</th><th class="p-2.5 text-right">İşlem</th></tr></thead><tbody id="myBody-silo" class="divide-y"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 5. GAZ SAYAÇ -->
+    <section id="sec-gas" class="hidden space-y-4">
+      <div class="card p-5 space-y-4">
+        <div id="editBanner-gas" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs font-bold">
+          <span>✏️ DÜZENLEME MODU AKTİF — Seçili gaz sayaç kaydını güncelliyorsunuz.</span>
+          <button type="button" onclick="cancelEdit('gas')" class="underline">İptal Et</button>
+        </div>
+        <h2 class="text-base font-extrabold">Günlük Gaz Sayaç Girişi</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <div><label class="lbl">Tarih Yaz (GG.AA.YYYY)</label><input id="gasDateTR" type="text" maxlength="10" oninput="onTRDateInput('gasDateTR','gasDate')" class="inp font-mono" placeholder="24.12.2026" /></div>
+          <div><label class="lbl">Takvimden Seç</label><input id="gasDate" type="date" onchange="onISODateInput('gasDate','gasDateTR')" class="inp" /></div>
+          <div><label class="lbl">Pres / Hat</label><select id="gasPress" class="inp press-sel"></select></div>
+          <div><label class="lbl">Gaz Sayaç Değeri (m³)</label><input id="gasVal" type="number" step="0.01" min="0" class="inp font-bold" placeholder="Örn: 124560.5" /></div>
+        </div>
+        <div class="flex justify-end pt-2 border-t border-slate-100">
+          <button id="saveBtn-gas" onclick="saveGas()" class="bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow">💾 Gaz Sayaç Değerini Kaydet</button>
+        </div>
+      </div>
+
+      <div class="card p-5 space-y-3">
+        <h3 class="text-sm font-extrabold">Kaydedilen Gaz Sayaç Verileri (Düzenle / Sil)</h3>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-500 uppercase border-b"><tr><th class="p-2.5">Tarih</th><th class="p-2.5">Pres</th><th class="p-2.5 text-right">Sayaç Değeri (m³)</th><th class="p-2.5 text-right">İşlem</th></tr></thead><tbody id="myBody-gas" class="divide-y"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 6. ŞEF DATA & ANALİZ PANELİ -->
+    <section id="sec-chef" class="hidden space-y-4">
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold">📊 Şef Canlı Data &amp; Analiz Paneli</h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setTf('today')" data-tf="today" class="tf-btn px-2.5 py-1 rounded-lg border text-xs font-bold">Bugün</button>
+            <button onclick="setTf('yesterday')" data-tf="yesterday" class="tf-btn px-2.5 py-1 rounded-lg border text-xs font-bold">Dün</button>
+            <button onclick="setTf('7d')" data-tf="7d" class="tf-btn active px-2.5 py-1 rounded-lg border text-xs font-bold">Son 7 Gün</button>
+            <button onclick="setTf('30d')" data-tf="30d" class="tf-btn px-2.5 py-1 rounded-lg border text-xs font-bold">Son 30 Gün</button>
+            <button onclick="setTf('month')" data-tf="month" class="tf-btn px-2.5 py-1 rounded-lg border text-xs font-bold">Bu Ay</button>
+            <button onclick="setTf('all')" data-tf="all" class="tf-btn px-2.5 py-1 rounded-lg border text-xs font-bold">Tümü</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div><label class="lbl">Başlangıç</label><input id="tfStart" type="date" onchange="renderChef()" class="inp py-1.5 text-xs" /></div>
+          <div><label class="lbl">Bitiş</label><input id="tfEnd" type="date" onchange="renderChef()" class="inp py-1.5 text-xs" /></div>
+          <div><label class="lbl">Pres Filtresi</label><select id="tfPress" onchange="renderChef()" class="inp py-1.5 text-xs"></select></div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+          <button onclick="switchChefSub('prod')" data-sub="prod" class="sub-btn active px-3 py-1.5 rounded-xl border text-xs font-bold">Üretim &amp; Duruş</button>
+          <button onclick="switchChefSub('disc')" data-sub="disc" class="sub-btn px-3 py-1.5 rounded-xl border text-xs font-bold">Disk Değişim</button>
+          <button onclick="switchChefSub('maint')" data-sub="maint" class="sub-btn px-3 py-1.5 rounded-xl border text-xs font-bold">Periyodik Bakım</button>
+          <button onclick="switchChefSub('silo')" data-sub="silo" class="sub-btn px-3 py-1.5 rounded-xl border text-xs font-bold">Çalışan Silolar</button>
+          <button onclick="switchChefSub('gas')" data-sub="gas" class="sub-btn px-3 py-1.5 rounded-xl border text-xs font-bold">Gaz Sayaç</button>
+          <button onclick="switchChefSub('admin')" data-sub="admin" class="sub-btn px-3 py-1.5 rounded-xl border text-xs font-bold">Pres &amp; Hesaplar</button>
+        </div>
+      </div>
+
+      <div id="chefContent" class="space-y-4"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const DEFAULT_SUPABASE_URL = "https://diojveksjshnuyigrfcq.supabase.co";
+const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_KLxjGlDEsZTd3KVoqEji2Q_Uy0b_gLB";
+const CHIEF_PHONE = "05387265047";
+const DISCS = ["DT1", "DT3", "DL1", "DL2", "DL3", "DL4"];
+const MAINT_ITEMS = [
+  ["pres_terminal_degisimi", "Pres Terminal Değişimi"],
+  ["apb_temizligi", "APB Temizliği"],
+  ["plaka_temizligi", "Plaka Temizliği"],
+  ["tambur_temizligi", "Tambur Temizliği"],
+  ["bant_temizligi", "Bant Temizliği"],
+  ["bant_degisimi", "Bant Değişimi"]
+];
+const DT_META = [
+  { key:"press", label:"Pres Duruşu", num:1, hint:"Örn: 50 dk Disk değişimi", box:"bg-blue-50/60 border-blue-200", numBg:"bg-blue-600", pill:"bg-blue-100 text-blue-800", btn:"bg-blue-600 hover:bg-blue-700", row:"bg-blue-50 border-blue-200", dbList:"press_downtimes", dbSum:"total_press_downtime", dbPhoto:"press_photos" },
+  { key:"glazing", label:"Sırlama Duruşu", num:2, hint:"Örn: 25 dk Sır kabini temizliği", box:"bg-amber-50/60 border-amber-200", numBg:"bg-amber-600", pill:"bg-amber-100 text-amber-800", btn:"bg-amber-600 hover:bg-amber-700", row:"bg-amber-50 border-amber-200", dbList:"glazing_downtimes", dbSum:"total_glazing_downtime", dbPhoto:"glazing_photos" },
+  { key:"maint", label:"Makina / Elektrik Bakım", num:3, hint:"Örn: 40 dk Sensör arızası", box:"bg-rose-50/60 border-rose-200", numBg:"bg-rose-600", pill:"bg-rose-100 text-rose-800", btn:"bg-rose-600 hover:bg-rose-700", row:"bg-rose-50 border-rose-200", dbList:"maint_downtimes", dbSum:"total_maint_downtime", dbPhoto:"maint_photos" }
+];
+const TABLES = { prod:"production_logs", disc:"disc_changes", maint:"maintenance_logs", silo:"silo_logs", gas:"gas_meter_logs" };
+
+let sb = null, rtChan = null, currentUser = null;
+let runtimeCfg = { url:"", key:"" };
+let db = { users:[], presses:[], prod:[], disc:[], maint:[], silo:[], gas:[] };
+let dtDraft = { press:[], glazing:[], maint:[] };
+let photoDraft = { press:[], glazing:[], maint:[] };
+let selDisc = "DT1", discQueue = [], maintDraft = {};
+let editId = { prod:null, disc:null, maint:null, silo:null, gas:null };
+let chefSub = "prod", chefTf = "7d", charts = {};
+let currentTab = "prod";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const arr = v => Array.isArray(v) ? v : (typeof v === "string" ? (()=>{ try { const x=JSON.parse(v); return Array.isArray(x)?x:[]; } catch { return []; } })() : []);
+const normPhone = p => { let d=String(p||"").replace(/\D/g,""); if(d.length===12 && d.startsWith("90")) d="0"+d.slice(2); if(d.length===10 && d.startsWith("5")) d="0"+d; return d; };
+const isChief = u => !!u && u.role==="sef" && normPhone(u.phone)===CHIEF_PHONE;
+const fmtNum = (n, d=0) => Number(n||0).toLocaleString("tr-TR", { minimumFractionDigits:d, maximumFractionDigits:d });
+const todayISO = () => { const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; };
+const addDaysISO = (iso, delta) => { const [y,m,d]=iso.split("-").map(Number); const dt=new Date(y,m-1,d+delta); return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`; };
+const isoToTR = iso => { const p=String(iso||"").slice(0,10).split("-"); return p.length===3 ? `${p[2]}.${p[1]}.${p[0]}` : String(iso||""); };
+const trToISO = tr => {
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(tr||"").trim());
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2]}-${m[1]}`;
+  const dt = new Date(+m[3], +m[2]-1, +m[1]);
+  return (dt.getFullYear()===+m[3] && dt.getMonth()===+m[2]-1 && dt.getDate()===+m[1]) ? iso : null;
+};
+const cleanUrl = u => String(u||"").trim().replace(/\/rest\/v1\/?$/i,"").replace(/\/+$/,"");
+const safeImg = src => (typeof src==="string" && src.startsWith("data:image/")) ? src : "";
+
+function safeLSGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function safeLSSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
+function safeLSDel(k) { try { localStorage.removeItem(k); } catch {} }
+function safeSSGet(k) { try { return sessionStorage.getItem(k); } catch { return null; } }
+function safeSSSet(k, v) { try { sessionStorage.setItem(k, v); return true; } catch { return false; } }
+function safeSSDel(k) { try { sessionStorage.removeItem(k); } catch {} }
+
+function toast(msg, type="ok") {
+  const colors = { ok:"bg-emerald-600", err:"bg-rose-600", live:"bg-blue-600", warn:"bg-amber-600" };
+  const el = document.createElement("div");
+  el.className = `${colors[type]||colors.ok} text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg`;
+  el.textContent = msg;
+  $("toastWrap").appendChild(el);
+  setTimeout(() => el.remove(), 3800);
+}
+
+function getCfg() {
+  const savedUrl = safeLSGet("pres_sb_url");
+  const savedKeyRaw = safeLSGet("pres_sb_key");
+  const savedKey = savedKeyRaw ? savedKeyRaw.trim() : "";
+  const validSavedKey = (savedKey && savedKey !== "BURAYA_SUPABASE_KEY_YAPISTIRIN" && !/^sb_secret_/i.test(savedKey)) ? savedKey : "";
+  const su = runtimeCfg.url || savedUrl || DEFAULT_SUPABASE_URL;
+  const sk = runtimeCfg.key || validSavedKey || DEFAULT_SUPABASE_ANON_KEY || "";
+  return { url: cleanUrl(su), key: String(sk).trim() };
+}
+
+function setConnState(state, text) {
+  const b = $("authConnBadge"), h = $("headerConnBadge");
+  const styles = {
+    load:["bg-amber-500/20 text-amber-200 border-amber-400/30","bg-amber-400","text-amber-300"],
+    ok:["bg-emerald-500/20 text-emerald-200 border-emerald-400/30","bg-emerald-400","text-emerald-300"],
+    err:["bg-rose-500/20 text-rose-200 border-rose-400/30","bg-rose-400","text-rose-300"]
+  }[state];
+  b.className = `inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full border mb-4 ${styles[0]}`;
+  b.innerHTML = `<span class="w-2 h-2 rounded-full ${styles[1]}"></span><span>${esc(text)}</span>`;
+  h.className = `text-[11px] font-semibold ${styles[2]}`;
+  h.textContent = `● ${text}`;
+}
+
+function showAuthAlert(msg) {
+  const el = $("authAlert");
+  if (!msg) { el.classList.add("hidden"); el.textContent=""; return; }
+  el.textContent = msg; el.classList.remove("hidden");
+}
+
+function friendlyErr(err) {
+  const m = String(err?.message || err || "");
+  if (/column .* does not exist/i.test(m)) return "Veritabanında eksik sütun var. Güncel Supabase SQL kodunu SQL Editor'de çalıştırın.";
+  if (/relation .* does not exist/i.test(m)) return "Tablo bulunamadı. Güncel Supabase SQL kodunu SQL Editor'de çalıştırın.";
+  if (/permission denied|row-level security|RLS/i.test(m)) return "RLS erişim izni hatası. Güncel SQL kodunu 'Run without RLS' ile çalıştırın.";
+  if (/Invalid API key|JWT|apikey/i.test(m)) return "API anahtarı geçersiz. Publishable veya anon public anahtarınızı kontrol edin.";
+  return m || "Bilinmeyen bağlantı hatası.";
+}
+
+function openSetupModal() {
+  const c = getCfg();
+  $("cfgUrl").value = c.url;
+  $("cfgKey").value = c.key === "BURAYA_SUPABASE_KEY_YAPISTIRIN" ? "" : c.key;
+  $("setupModal").classList.remove("hidden");
+}
+function closeSetupModal() { $("setupModal").classList.add("hidden"); }
+async function saveSetup() {
+  const u = cleanUrl($("cfgUrl").value), k = $("cfgKey").value.trim();
+  if (!u || !k) return toast("URL ve API anahtarı gerekli.", "warn");
+  runtimeCfg = { url:u, key:k };
+  const saved = safeLSSet("pres_sb_url", u) && safeLSSet("pres_sb_key", k);
+  closeSetupModal();
+  if (!saved) toast("Tarayıcı hafızası kapalı; anahtar bu oturum için geçici uygulandı.", "warn");
+  await initSupabase(u, k);
+}
+async function resetSetup() {
+  runtimeCfg = { url:"", key:"" };
+  safeLSDel("pres_sb_url");
+  safeLSDel("pres_sb_key");
+  closeSetupModal();
+  await initSupabase();
+}
+
+async function initSupabase(overrideUrl, overrideKey) {
+  showAuthAlert("");
+  const c = getCfg();
+  const url = cleanUrl(overrideUrl || c.url);
+  const key = String(overrideKey || c.key).trim();
+  if (!key || key === "BURAYA_SUPABASE_KEY_YAPISTIRIN") {
+    setConnState("err", "API Anahtarı Gerekli");
+    showAuthAlert("Sağ üstteki ⚙️ simgesine tıklayıp Supabase Publishable / anon public anahtarınızı girin veya index.html içindeki DEFAULT_SUPABASE_ANON_KEY satırına yapıştırın.");
+    return false;
+  }
+  if (/^sb_secret_/i.test(key)) {
+    setConnState("err", "Gizli Anahtar Engellendi");
+    showAuthAlert("sb_secret_ anahtarı tarayıcıda kullanılamaz. Lütfen Publishable veya anon public anahtarını girin.");
+    return false;
+  }
+  if (!window.supabase?.createClient) {
+    setConnState("err", "Kütüphane Yüklenemedi");
+    showAuthAlert("Supabase kütüphanesi yüklenemedi. İnternet bağlantınızı veya reklam engelleyiciyi kontrol edin.");
+    return false;
+  }
+  setConnState("load", "Bağlantı kontrol ediliyor...");
+  try {
+    if (rtChan && sb) { try { sb.removeChannel(rtChan); } catch {} }
+    sb = window.supabase.createClient(url, key);
+    const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error("Bağlantı zaman aşımına uğradı (10 sn). Proje duraklatılmış olabilir.")), 10000));
+    const { error } = await Promise.race([sb.from("app_presses").select("id").limit(1), timeoutP]);
+    if (error) throw error;
+    setConnState("ok", "Canlı SQL Bağlı");
+    await loadAll();
+    subscribeRT();
+    const saved = safeLSGet("pres_user") || safeSSGet("pres_user");
+    if (saved && !currentUser) {
+      try {
+        const u = JSON.parse(saved);
+        const found = db.users.find(x => normPhone(x.phone) === normPhone(u.phone) && String(x.password) === String(u.password));
+        if (found) enterApp(found, !!safeLSGet("pres_user"));
+      } catch {}
+    }
+    return true;
+  } catch (err) {
+    setConnState("err", "SQL Bağlantı Hatası");
+    showAuthAlert(friendlyErr(err));
+    return false;
+  }
+}
+
+async function loadAll() {
+  if (!sb) return;
+  const [u,p,pr,d,m,s,g] = await Promise.all([
+    sb.from("app_users").select("*").order("id",{ascending:true}),
+    sb.from("app_presses").select("*").order("id",{ascending:true}),
+    sb.from("production_logs").select("*").order("log_date",{ascending:false}).order("id",{ascending:false}),
+    sb.from("disc_changes").select("*").order("log_date",{ascending:false}).order("id",{ascending:false}),
+    sb.from("maintenance_logs").select("*").order("log_date",{ascending:false}).order("id",{ascending:false}),
+    sb.from("silo_logs").select("*").order("log_date",{ascending:false}).order("id",{ascending:false}),
+    sb.from("gas_meter_logs").select("*").order("log_date",{ascending:false}).order("id",{ascending:false})
+  ]);
+  db.users = u.data || [];
+  db.presses = p.data || [];
+  db.prod = pr.data || [];
+  db.disc = d.data || [];
+  db.maint = m.data || [];
+  db.silo = s.data || [];
+  db.gas = g.data || [];
+  const firstErr = u.error || p.error || pr.error || d.error || m.error || s.error || g.error;
+  if (firstErr) toast(friendlyErr(firstErr), "warn");
+  fillPressSelects();
+  if (currentUser) { renderMyTables(); if (isChief(currentUser) && currentTab==="chef") renderChef(); }
+}
+
+function subscribeRT() {
+  if (!sb) return;
+  rtChan = sb.channel("pres-live-all");
+  ["app_users","app_presses","production_logs","disc_changes","maintenance_logs","silo_logs","gas_meter_logs"].forEach(tbl => {
+    rtChan.on("postgres_changes", { event:"*", schema:"public", table:tbl }, async () => {
+      await loadAll();
+      if (currentUser && isChief(currentUser) && tbl!=="app_users") toast("Canlı veri güncellendi.", "live");
+    });
+  });
+  rtChan.subscribe();
+}
+
+function switchAuthTab(t) {
+  const isL = t==="login";
+  $("loginForm").classList.toggle("hidden", !isL);
+  $("regForm").classList.toggle("hidden", isL);
+  $("authTabLogin").className = `flex-1 py-3 text-sm font-bold border-b-2 ${isL?"text-blue-700 border-blue-600":"text-slate-400 border-transparent"}`;
+  $("authTabReg").className = `flex-1 py-3 text-sm font-bold border-b-2 ${!isL?"text-emerald-700 border-emerald-600":"text-slate-400 border-transparent"}`;
+}
+function togglePass(id) { const el=$(id); el.type = el.type==="password" ? "text" : "password"; }
+
+async function handleLogin(e) {
+  e.preventDefault();
+  if (!sb && !(await initSupabase())) return;
+  const phone = normPhone($("loginPhone").value), pass = $("loginPass").value.trim();
+  const { data, error } = await sb.from("app_users").select("*").eq("phone", phone).limit(1);
+  if (error) return showAuthAlert(friendlyErr(error));
+  const u = data?.[0];
+  if (!u || String(u.password) !== pass) return showAuthAlert("Telefon numarası veya şifre hatalı.");
+  enterApp(u, $("rememberMe").checked);
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  if (!sb && !(await initSupabase())) return;
+  const name = $("regName").value.trim(), phone = normPhone($("regPhone").value), pass = $("regPass").value.trim();
+  if (phone.length < 10) return showAuthAlert("Geçerli bir telefon numarası girin (05XX...).");
+  if (phone === CHIEF_PHONE) return showAuthAlert("Bu telefon numarası sisteme tanımlıdır.");
+  const { data, error } = await sb.from("app_users").insert({ phone, password:pass, full_name:name, role:"operator" }).select().single();
+  if (error) return showAuthAlert(/duplicate|unique/i.test(error.message) ? "Bu telefon numarası zaten kayıtlı." : friendlyErr(error));
+  toast("Operatör hesabınız oluşturuldu.");
+  await loadAll();
+  enterApp(data, true);
+}
+
+function enterApp(u, remember) {
+  currentUser = u;
+  const raw = JSON.stringify({ phone:u.phone, password:u.password });
+  safeLSDel("pres_user"); safeSSDel("pres_user");
+  if (remember) safeLSSet("pres_user", raw); else safeSSSet("pres_user", raw);
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  const chief = isChief(u);
+  $("userBadge").textContent = `${chief?"Şef":"Operatör"}: ${u.full_name} (${u.phone})`;
+  $("chefTabBtn").classList.toggle("hidden", !chief);
+  $("headerGearBtn").classList.toggle("hidden", !chief);
+  switchTab("prod");
+  renderMyTables();
+}
+
+function logout() {
+  currentUser = null;
+  safeLSDel("pres_user"); safeSSDel("pres_user");
+  $("appView").classList.add("hidden");
+  $("authView").classList.remove("hidden");
+  $("loginPass").value = "";
+}
+
+function switchTab(t) {
+  if (t==="chef" && !isChief(currentUser)) return toast("Bu alan yalnızca Şef hesabına açıktır.", "warn");
+  currentTab = t;
+  ["prod","disc","maint","silo","gas","chef"].forEach(k => {
+    $(`sec-${k}`).classList.toggle("hidden", k!==t);
+  });
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab===t));
+  if (t==="chef") renderChef(); else renderMyTables();
+}
+
+function fillPressSelects() {
+  const names = db.presses.length ? db.presses.map(p => p.press_name) : ["Pres-1","Pres-2","Pres-3"];
+  document.querySelectorAll(".press-sel").forEach(sel => {
+    const prev = sel.value;
+    sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    if (names.includes(prev)) sel.value = prev;
+  });
+  const tfp = $("tfPress");
+  if (tfp) {
+    const prev = tfp.value;
+    tfp.innerHTML = `<option value="ALL">Tüm Presler</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    if (prev && (prev==="ALL" || names.includes(prev))) tfp.value = prev;
+  }
+}
+
+function onTRDateInput(trId, isoId) {
+  let d = $(trId).value.replace(/\D/g,"").slice(0,8);
+  let out = d;
+  if (d.length>2) out = d.slice(0,2)+"."+d.slice(2);
+  if (d.length>4) out = d.slice(0,2)+"."+d.slice(2,4)+"."+d.slice(4);
+  $(trId).value = out;
+  const iso = trToISO(out);
+  if (iso) $(isoId).value = iso;
+}
+function onISODateInput(isoId, trId) { $(trId).value = isoToTR($(isoId).value); }
+
+function calcProdM2() {
+  const q = Math.max(0, Number($("prodQty").value)||0);
+  $("prodM2").value = `${fmtNum(q*0.72, 2)} m²`;
+}
+
+function buildDowntimeCards() {
+  $("dtCardsGrid").innerHTML = DT_META.map(m => `
+    <div class="border rounded-2xl p-4 flex flex-col gap-3 ${m.box}">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg text-white font-black text-xs flex items-center justify-center ${m.numBg}">${m.num}</span>
+          <div>
+            <div class="font-extrabold text-sm text-slate-900 leading-tight">${esc(m.label)}</div>
+            <div class="text-[11px] text-slate-500">${esc(m.hint)}</div>
+          </div>
+        </div>
+        <span id="dtPill-${m.key}" class="text-xs font-black px-2.5 py-1 rounded-full ${m.pill}">0 dk</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div><label class="lbl">Dakika</label><input id="dtMin-${m.key}" type="number" min="1" class="inp py-1.5 text-sm" placeholder="50" onkeydown="if(event.key==='Enter'){event.preventDefault();addDt('${m.key}');}" /></div>
+        <div class="col-span-2"><label class="lbl">Açıklama</label><input id="dtDesc-${m.key}" type="text" class="inp py-1.5 text-sm" placeholder="Sebep yazın..." onkeydown="if(event.key==='Enter'){event.preventDefault();addDt('${m.key}');}" /></div>
+      </div>
+      <button type="button" onclick="addDt('${m.key}')" class="w-full text-white text-xs font-bold py-2 rounded-xl ${m.btn}">+ ${esc(m.label)} Ekle</button>
+      <div>
+        <input id="photoInp-${m.key}" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotos('${m.key}', this)" />
+        <button type="button" onclick="document.getElementById('photoInp-${m.key}').click()" class="w-full bg-white hover:bg-slate-50 border-2 border-dashed border-slate-300 text-slate-700 text-xs font-bold py-2 rounded-xl">＋ Fotoğraf Ekle (Çoklu / Açıklamalı)</button>
+        <div id="photoList-${m.key}" class="mt-2 space-y-2"></div>
+      </div>
+      <div id="dtList-${m.key}" class="space-y-1.5 min-h-[40px] flex-1"></div>
+      <div class="pt-2 border-t border-slate-200/70 flex justify-between text-xs font-extrabold">
+        <span>Toplam:</span><span id="dtTot-${m.key}">0 dakika</span>
+      </div>
+    </div>`).join("");
+  DT_META.forEach(m => { renderDtCard(m.key); renderPhotoList(m.key); });
+}
+
+function addDt(k) {
+  const min = Number($(`dtMin-${k}`).value), desc = $(`dtDesc-${k}`).value.trim();
+  if (!min || min <= 0) return toast("Geçerli duruş dakikası girin.", "warn");
+  dtDraft[k].push({ minutes:min, desc: desc || "Açıklama yok" });
+  $(`dtMin-${k}`).value = ""; $(`dtDesc-${k}`).value = "";
+  renderDtCard(k);
+}
+function editDt(k, idx) {
+  const item = dtDraft[k][idx];
+  if (!item) return;
+  $(`dtMin-${k}`).value = item.minutes;
+  $(`dtDesc-${k}`).value = item.desc==="Açıklama yok" ? "" : item.desc;
+  dtDraft[k].splice(idx, 1);
+  renderDtCard(k);
+}
+function delDt(k, idx) { dtDraft[k].splice(idx, 1); renderDtCard(k); }
+
+function renderDtCard(k) {
+  const meta = DT_META.find(x => x.key===k);
+  const list = dtDraft[k];
+  const tot = list.reduce((s,x)=>s+Number(x.minutes||0),0);
+  $(`dtPill-${k}`).textContent = `${tot} dk`;
+  $(`dtTot-${k}`).textContent = `${tot} dakika`;
+  $(`dtList-${k}`).innerHTML = list.length ? list.map((x,i) => `
+    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs ${meta.row}">
+      <div class="truncate"><b>${i+1}. ${x.minutes} dk</b> — ${esc(x.desc)}</div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="editDt('${k}',${i})" title="Düzenle" class="px-1.5 py-0.5 rounded bg-white/80 hover:bg-white">✏️</button>
+        <button type="button" onclick="delDt('${k}',${i})" title="İptal" class="px-1.5 py-0.5 rounded bg-white/80 hover:bg-rose-100 text-rose-700 font-bold">✕</button>
+      </div>
+    </div>`).join("") : `<div class="text-center text-[11px] text-slate-400 border border-dashed border-slate-300 rounded-lg py-2.5">Henüz duruş eklenmedi.</div>`;
+  const all = ["press","glazing","maint"].reduce((s,key)=>s+dtDraft[key].reduce((a,b)=>a+Number(b.minutes||0),0),0);
+  if ($("prodTotalBar")) $("prodTotalBar").textContent = `Toplam Duruş: ${all} dk (Pres: ${dtDraft.press.reduce((a,b)=>a+Number(b.minutes||0),0)} | Sırlama: ${dtDraft.glazing.reduce((a,b)=>a+Number(b.minutes||0),0)} | Bakım: ${dtDraft.maint.reduce((a,b)=>a+Number(b.minutes||0),0)})`;
+}
+
+function compressImage(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error("Dosya okunamadı"));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => rej(new Error("Geçersiz görsel"));
+      img.onload = () => {
+        const max = 800; let w = img.width, h = img.height;
+        if (w > max || h > max) { const r = Math.min(max/w, max/h); w=Math.round(w*r); h=Math.round(h*r); }
+        const c = document.createElement("canvas"); c.width=w; c.height=h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        res(c.toDataURL("image/jpeg", 0.65));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+async function handlePhotos(k, input) {
+  const files = Array.from(input.files || []);
+  input.value = "";
+  for (const f of files) {
+    if (photoDraft[k].length >= 6) { toast("Bir duruş türüne en fazla 6 fotoğraf ekleyebilirsiniz.", "warn"); break; }
+    try {
+      const dataUrl = await compressImage(f);
+      photoDraft[k].push({ dataUrl, caption:"" });
+    } catch { toast("Görsel sıkıştırılamadı: " + f.name, "warn"); }
+  }
+  renderPhotoList(k);
+}
+function updPhotoCap(k, idx, val) { if (photoDraft[k][idx]) photoDraft[k][idx].caption = val; }
+function delPhoto(k, idx) { photoDraft[k].splice(idx, 1); renderPhotoList(k); }
+
+function renderPhotoList(k) {
+  const list = photoDraft[k];
+  $(`photoList-${k}`).innerHTML = list.map((p,i) => `
+    <div class="flex items-start gap-2 bg-white border border-slate-200 rounded-xl p-2">
+      <img src="${safeImg(p.dataUrl)}" onclick="openLightboxDraft('${k}',${i})" class="w-14 h-14 object-cover rounded-lg cursor-zoom-in border shrink-0" />
+      <div class="flex-1 min-w-0">
+        <input type="text" value="${esc(p.caption)}" oninput="updPhotoCap('${k}',${i},this.value)" class="inp py-1 px-2 text-xs" placeholder="Fotoğraf açıklaması..." />
+      </div>
+      <button type="button" onclick="delPhoto('${k}',${i})" class="text-rose-600 hover:bg-rose-50 px-1.5 py-0.5 rounded font-bold text-xs">✕</button>
+    </div>`).join("");
+}
+
+function openLightbox(src, title, caption) {
+  const ok = safeImg(src);
+  if (!ok) return;
+  $("lbImg").src = ok;
+  $("lbTitle").textContent = title || "Duruş Fotoğrafı";
+  $("lbCaption").textContent = caption || "Açıklama girilmedi.";
+  $("lightboxModal").classList.remove("hidden");
+}
+function openLightboxDraft(k, idx) {
+  const p = photoDraft[k][idx];
+  const m = DT_META.find(x=>x.key===k);
+  if (p) openLightbox(p.dataUrl, `${m.label} — Fotoğraf ${idx+1}`, p.caption);
+}
+function openLightboxRow(id, k, idx) {
+  const r = db.prod.find(x => Number(x.id)===Number(id));
+  const m = DT_META.find(x=>x.key===k);
+  const p = arr(r?.[m.dbPhoto])[idx];
+  if (p) openLightbox(p.dataUrl, `${isoToTR(r.log_date)} · ${r.press_name} ·${m.label}`, p.caption);
+}
+function closeLightbox(e) { if (!e || e.target.id==="lightboxModal") $("lightboxModal").classList.add("hidden"); }
+
+function buildDiscButtons() {
+  $("discButtons").innerHTML = DISCS.map(d => `<button type="button" onclick="pickDisc('${d}')" data-disc="${d}" class="disc-card ${d===selDisc?"active":""} py-2.5 rounded-xl border border-slate-300 bg-white font-black text-sm">${d}</button>`).join("");
+}
+function pickDisc(d) {
+  selDisc = d;
+  document.querySelectorAll(".disc-card").forEach(b => b.classList.toggle("active", b.dataset.disc===d));
+}
+function addDiscQueue() {
+  const m2 = Number($("discM2").value);
+  if (!m2 || m2 <= 0) return toast("Geçerli m² değeri girin.", "warn");
+  discQueue.push({ disc_code:selDisc, m2_value:m2 });
+  $("discM2").value = "";
+  renderDiscQueue();
+}
+function delDiscQueue(i) { discQueue.splice(i,1); renderDiscQueue(); }
+function renderDiscQueue() {
+  $("discQueueWrap").classList.toggle("hidden", !discQueue.length);
+  $("discQueueList").innerHTML = discQueue.map((x,i) => `
+    <div class="flex items-center justify-between bg-white border rounded-lg px-3 py-1.5 text-xs">
+      <span><b>${esc(x.disc_code)}</b> —${fmtNum(x.m2_value,2)} m²</span>
+      <button type="button" onclick="delDiscQueue(${i})" class="text-rose-600 font-bold">✕</button>
+    </div>`).join("");
+}
+
+function buildMaintBoxes() {
+  MAINT_ITEMS.forEach(([k]) => { if (maintDraft[k]===undefined) maintDraft[k]=false; });
+  $("maintBoxes").innerHTML = MAINT_ITEMS.map(([k,l]) => `
+    <button type="button" onclick="toggleMaint('${k}')" id="mbox-${k}" class="maint-box ${maintDraft[k]?"checked":""} border-2 border-slate-300 bg-white rounded-xl p-3 flex flex-col items-center justify-between gap-2 min-h-[96px]">
+      <span class="text-[11px] font-bold text-center leading-tight">${esc(l)}</span>
+      <span class="w-8 h-8 rounded-lg border-2 border-current flex items-center justify-center font-black text-base">${maintDraft[k]?"X":""}</span>
+    </button>`).join("");
+}
+function toggleMaint(k) { maintDraft[k] = !maintDraft[k]; buildMaintBoxes(); }
+
+function buildSiloInputs() {
+  $("siloInputs").innerHTML = Array.from({length:8}, (_,i)=>`
+    <div><label class="lbl">${i+1}. Silo Kutusu</label><input id="silo_${i+1}" type="text" class="inp font-bold" placeholder="Örn: S-${i+1}" /></div>`).join("");
+}
+
+function setEditUI(mod, on) {
+  $(`editBanner-${mod}`).classList.toggle("hidden", !on);
+  const labels = {
+    prod: on ? "💾 Değişiklikleri Güncelle" : "💾 Üretim & Duruş Kaydet",
+    disc: on ? "💾 Değişiklikleri Güncelle" : "💾 Disk Değişim Kaydet",
+    maint: on ? "💾 Değişiklikleri Güncelle" : "💾 Bakım Çizelgesini Kaydet",
+    silo: on ? "💾 Değişiklikleri Güncelle" : "💾 Silo Bilgilerini Kaydet",
+    gas: on ? "💾 Değişiklikleri Güncelle" : "💾 Gaz Sayaç Değerini Kaydet"
+  };
+  $(`saveBtn-${mod}`).textContent = labels[mod];
+  if (mod==="disc") $("discAddBtn").classList.toggle("hidden", on);
+}
+
+function cancelEdit(mod) {
+  editId[mod] = null;
+  setEditUI(mod, false);
+  if (mod==="prod") {
+    $("prodQty").value = ""; calcProdM2();
+    dtDraft = { press:[], glazing:[], maint:[] };
+    photoDraft = { press:[], glazing:[], maint:[] };
+    DT_META.forEach(m => { $(`dtMin-${m.key}`).value=""; $(`dtDesc-${m.key}`).value=""; renderDtCard(m.key); renderPhotoList(m.key); });
+  } else if (mod==="disc") { $("discM2").value=""; discQueue=[]; renderDiscQueue(); }
+  else if (mod==="maint") { MAINT_ITEMS.forEach(([k])=>maintDraft[k]=false); $("maintNote").value=""; buildMaintBoxes(); }
+  else if (mod==="silo") { for(let i=1;i<=8;i++) $(`silo_${i}`).value=""; }
+  else if (mod==="gas") { $("gasVal").value=""; }
+}
+
+async function saveProd() {
+  if (!sb) return toast("Veritabanı bağlantısı yok.", "err");
+  const qty = Number($("prodQty").value);
+  if (!$("prodDate").value || $("prodQty").value==="" || qty<0) return toast("Tarih ve geçerli üretilen adet girin.", "warn");
+  DT_META.forEach(m => {
+    const min = Number($(`dtMin-${m.key}`).value);
+    if (min > 0) addDt(m.key);
+  });
+  const payload = {
+    log_date: $("prodDate").value,
+    shift: $("prodShift").value,
+    press_name: $("prodPress").value,
+    target_qty: 9300,
+    produced_qty: Math.round(qty),
+    press_downtimes: dtDraft.press,
+    total_press_downtime: dtDraft.press.reduce((s,x)=>s+Number(x.minutes||0),0),
+    glazing_downtimes: dtDraft.glazing,
+    total_glazing_downtime: dtDraft.glazing.reduce((s,x)=>s+Number(x.minutes||0),0),
+    maint_downtimes: dtDraft.maint,
+    total_maint_downtime: dtDraft.maint.reduce((s,x)=>s+Number(x.minutes||0),0),
+    press_photos: photoDraft.press,
+    glazing_photos: photoDraft.glazing,
+    maint_photos: photoDraft.maint
+  };
+  const q = editId.prod
+    ? sb.from("production_logs").update(payload).eq("id", editId.prod)
+    : sb.from("production_logs").insert({ ...payload, operator_phone:currentUser.phone, operator_name:currentUser.full_name });
+  const { error } = await q;
+  if (error) return toast(friendlyErr(error), "err");
+  toast(editId.prod ? "Üretim kaydı güncellendi." : "Üretim ve duruş kaydedildi.");
+  cancelEdit("prod");
+  await loadAll();
+}
+
+async function saveDisc() {
+  if (!sb) return toast("Veritabanı bağlantısı yok.", "err");
+  const base = { log_date:$("discDate").value, shift:$("discShift").value, press_name:$("discPress").value };
+  if (!base.log_date) return toast("Tarih seçin.", "warn");
+  if (editId.disc) {
+    const m2 = Number($("discM2").value);
+    if (!m2 || m2 <= 0) return toast("Geçerli m² girin.", "warn");
+    const { error } = await sb.from("disc_changes").update({ ...base, disc_code:selDisc, m2_value:m2 }).eq("id", editId.disc);
+    if (error) return toast(friendlyErr(error), "err");
+    toast("Disk kaydı güncellendi.");
+  } else {
+    const typed = Number($("discM2").value);
+    if (typed > 0) addDiscQueue();
+    if (!discQueue.length) return toast("En az bir disk m² değeri girin.", "warn");
+    const rows = discQueue.map(x => ({ ...base, ...x, operator_phone:currentUser.phone, operator_name:currentUser.full_name }));
+    const { error } = await sb.from("disc_changes").insert(rows);
+    if (error) return toast(friendlyErr(error), "err");
+    toast(`${rows.length} disk değişim kaydı eklendi.`);
+  }
+  cancelEdit("disc");
+  await loadAll();
+}
+
+async function saveMaint() {
+  if (!sb) return toast("Veritabanı bağlantısı yok.", "err");
+  const iso = $("maintDate").value || trToISO($("maintDateTR").value);
+  if (!iso) return toast("Geçerli bir bakım tarihi girin.", "warn");
+  const payload = { log_date:iso, press_name:$("maintPress").value, note:$("maintNote").value.trim() };
+  MAINT_ITEMS.forEach(([k]) => payload[k] = !!maintDraft[k]);
+  const q = editId.maint
+    ? sb.from("maintenance_logs").update(payload).eq("id", editId.maint)
+    : sb.from("maintenance_logs").insert({ ...payload, operator_phone:currentUser.phone, operator_name:currentUser.full_name });
+  const { error } = await q;
+  if (error) return toast(friendlyErr(error), "err");
+  toast(editId.maint ? "Bakım kaydı güncellendi." : "Periyodik bakım kaydedildi.");
+  cancelEdit("maint");
+  await loadAll();
+}
+
+async function saveSilo() {
+  if (!sb) return toast("Veritabanı bağlantısı yok.", "err");
+  if (!$("siloDate").value) return toast("Tarih seçin.", "warn");
+  const payload = { log_date:$("siloDate").value, shift:$("siloShift").value, press_name:$("siloPress").value };
+  for (let i=1;i<=8;i++) payload[`silo_${i}`] = $(`silo_${i}`).value.trim() || null;
+  const q = editId.silo
+    ? sb.from("silo_logs").update(payload).eq("id", editId.silo)
+    : sb.from("silo_logs").insert({ ...payload, operator_phone:currentUser.phone, operator_name:currentUser.full_name });
+  const { error } = await q;
+  if (error) return toast(friendlyErr(error), "err");
+  toast(editId.silo ? "Silo kaydı güncellendi." : "Çalışan silolar kaydedildi.");
+  cancelEdit("silo");
+  await loadAll();
+}
+
+async function saveGas() {
+  if (!sb) return toast("Veritabanı bağlantısı yok.", "err");
+  const iso = $("gasDate").value || trToISO($("gasDateTR").value);
+  const val = Number($("gasVal").value);
+  if (!iso || $("gasVal").value==="" || val<0) return toast("Geçerli tarih ve sayaç değeri girin.", "warn");
+  const payload = { log_date:iso, press_name:$("gasPress").value, meter_value:val };
+  const q = editId.gas
+    ? sb.from("gas_meter_logs").update(payload).eq("id", editId.gas)
+    : sb.from("gas_meter_logs").insert({ ...payload, operator_phone:currentUser.phone, operator_name:currentUser.full_name });
+  const { error } = await q;
+  if (error) return toast(friendlyErr(error), "err");
+  toast(editId.gas ? "Gaz sayaç kaydı güncellendi." : "Gaz sayaç değeri kaydedildi.");
+  cancelEdit("gas");
+  await loadAll();
+}
+
+function startEdit(mod, id) {
+  const r = db[mod].find(x => Number(x.id)===Number(id));
+  if (!r) return;
+  if (!isChief(currentUser) && normPhone(r.operator_phone) !== normPhone(currentUser.phone)) return toast("Bu kaydı düzenleme yetkiniz yok.", "warn");
+  switchTab(mod);
+  editId[mod] = Number(r.id);
+  setEditUI(mod, true);
+  if (mod==="prod") {
+    $("prodDate").value = String(r.log_date).slice(0,10);
+    $("prodShift").value = r.shift;
+    $("prodPress").value = r.press_name;
+    $("prodQty").value = r.produced_qty; calcProdM2();
+    DT_META.forEach(m => {
+      $(`dtMin-${m.key}`).value = "";
+      $(`dtDesc-${m.key}`).value = "";
+      dtDraft[m.key] = arr(r[m.dbList]).map(x => ({ minutes:Number(x.minutes||0), desc:x.desc||"" }));
+      photoDraft[m.key] = arr(r[m.dbPhoto]).map(x => ({ dataUrl:x.dataUrl||"", caption:x.caption||"" })).filter(x=>safeImg(x.dataUrl));
+      renderDtCard(m.key); renderPhotoList(m.key);
+    });
+  } else if (mod==="disc") {
+    $("discDate").value = String(r.log_date).slice(0,10);
+    $("discShift").value = r.shift; $("discPress").value = r.press_name;
+    pickDisc(r.disc_code); $("discM2").value = r.m2_value; discQueue=[]; renderDiscQueue();
+  } else if (mod==="maint") {
+    $("maintDate").value = String(r.log_date).slice(0,10); onISODateInput("maintDate","maintDateTR");
+    $("maintPress").value = r.press_name; $("maintNote").value = r.note || "";
+    MAINT_ITEMS.forEach(([k]) => maintDraft[k] = !!r[k]); buildMaintBoxes();
+  } else if (mod==="silo") {
+    $("siloDate").value = String(r.log_date).slice(0,10);
+    $("siloShift").value = r.shift; $("siloPress").value = r.press_name;
+    for (let i=1;i<=8;i++) $(`silo_${i}`).value = r[`silo_${i}`] || "";
+  } else if (mod==="gas") {
+    $("gasDate").value = String(r.log_date).slice(0,10); onISODateInput("gasDate","gasDateTR");
+    $("gasPress").value = r.press_name; $("gasVal").value = r.meter_value;
+  }
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+async function delRow(mod, id) {
+  const r = db[mod].find(x => Number(x.id)===Number(id));
+  if (!r) return;
+  if (!isChief(currentUser) && normPhone(r.operator_phone) !== normPhone(currentUser.phone)) return toast("Bu kaydı silme yetkiniz yok.", "warn");
+  if (!confirm("Bu kaydı kalıcı olarak silmek istediğinize emin misiniz?")) return;
+  const { error } = await sb.from(TABLES[mod]).delete().eq("id", id);
+  if (error) return toast(friendlyErr(error), "err");
+  if (editId[mod]===Number(id)) cancelEdit(mod);
+  toast("Kayıt silindi.");
+  await loadAll();
+}
+
+const ownRows = list => isChief(currentUser) ? list : list.filter(r => normPhone(r.operator_phone)===normPhone(currentUser.phone));
+const photoBadgeHtml = r => {
+  const btns = [];
+  DT_META.forEach(m => {
+    arr(r[m.dbPhoto]).forEach((p, i) => {
+      if (safeImg(p.dataUrl)) btns.push(`<button type="button" onclick="openLightboxRow(${Number(r.id)},'${m.key}',${i})" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border ${m.row}">📷${m.num}.${i+1}</button>`);
+    });
+  });
+  return btns.length ? `<div class="flex flex-wrap gap-1">${btns.join("")}</div>` : `<span class="text-slate-300">—</span>`;
+};
+const actBtns = (mod, id) => `<div class="flex justify-end gap-1"><button onclick="startEdit('${mod}',${Number(id)})" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold">✏️</button><button onclick="delRow('${mod}',${Number(id)})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">🗑️</button></div>`;
+
+function renderMyTables() {
+  if (!currentUser) return;
+  const q = ($("search-prod")?.value || "").toLowerCase().trim();
+  const pr = ownRows(db.prod).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+  $("myBody-prod").innerHTML = pr.length ? pr.map(r => `
+    <tr class="hover:bg-slate-50">
+      <td class="p-2.5"><b>${isoToTR(r.log_date)}</b><div class="text-[11px] text-slate-500">${esc(r.shift)}</div></td>
+      <td class="p-2.5 font-bold">${esc(r.press_name)}</td>
+      <td class="p-2.5 text-right"><b>${fmtNum(r.produced_qty)}</b><div class="text-[11px] text-blue-700 font-bold">${fmtNum(r.produced_qty*0.72,2)} m²</div></td>
+      <td class="p-2.5 space-x-1"><span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">P:${r.total_press_downtime||0}</span><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">S:${r.total_glazing_downtime||0}</span><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">B:${r.total_maint_downtime||0}</span></td>
+      <td class="p-2.5">${photoBadgeHtml(r)}</td>
+      <td class="p-2.5">${actBtns("prod", r.id)}</td>
+    </tr>`).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Kayıt yok.</td></tr>`;
+
+  const dc = ownRows(db.disc);
+  $("myBody-disc").innerHTML = dc.length ? dc.map(r => `
+    <tr class="hover:bg-slate-50">
+      <td class="p-2.5"><b>${isoToTR(r.log_date)}</b> · <span class="text-slate-500">${esc(r.shift)}</span></td>
+      <td class="p-2.5 font-bold">${esc(r.press_name)}</td>
+      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">${esc(r.disc_code)}</span></td>
+      <td class="p-2.5 text-right font-black">${fmtNum(r.m2_value,2)} m²</td>
+      <td class="p-2.5">${actBtns("disc", r.id)}</td>
+    </tr>`).join("") : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Kayıt yok.</td></tr>`;
+
+  const mn = ownRows(db.maint);
+  $("myBody-maint").innerHTML = mn.length ? mn.map(r => {
+    const done = MAINT_ITEMS.filter(([k])=>r[k]).map(([,l])=>`<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">${esc(l)}</span>`).join("");
+    return `<tr class="hover:bg-slate-50">
+      <td class="p-2.5 font-bold">${isoToTR(r.log_date)}</td>
+      <td class="p-2.5 font-bold">${esc(r.press_name)}</td>
+      <td class="p-2.5"><div class="flex flex-wrap gap-1">${done || '<span class="text-slate-400">—</span>'}</div></td>
+      <td class="p-2.5 text-slate-600 max-w-[200px] truncate">${esc(r.note||"—")}</td>
+      <td class="p-2.5">${actBtns("maint", r.id)}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Kayıt yok.</td></tr>`;
+
+  const sl = ownRows(db.silo);
+  $("myBody-silo").innerHTML = sl.length ? sl.map(r => {
+    const pills = [1,2,3,4,5,6,7,8].map(i=>r[`silo_${i}`]).filter(Boolean).map(v=>`<span class="px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px]">${esc(v)}</span>`).join("");
+    return `<tr class="hover:bg-slate-50">
+      <td class="p-2.5"><b>${isoToTR(r.log_date)}</b> · <span class="text-slate-500">${esc(r.shift)}</span></td>
+      <td class="p-2.5 font-bold">${esc(r.press_name)}</td>
+      <td class="p-2.5"><div class="flex flex-wrap gap-1">${pills || "—"}</div></td>
+      <td class="p-2.5">${actBtns("silo", r.id)}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Kayıt yok.</td></tr>`;
+
+  const gs = ownRows(db.gas);
+  $("myBody-gas").innerHTML = gs.length ? gs.map(r => `
+    <tr class="hover:bg-slate-50">
+      <td class="p-2.5 font-bold">${isoToTR(r.log_date)}</td>
+      <td class="p-2.5 font-bold">${esc(r.press_name)}</td>
+      <td class="p-2.5 text-right font-black text-orange-800">${fmtNum(r.meter_value,2)} m³</td>
+      <td class="p-2.5">${actBtns("gas", r.id)}</td>
+    </tr>`).join("") : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Kayıt yok.</td></tr>`;
+}
+
+function setTf(tf) {
+  chefTf = tf;
+  document.querySelectorAll(".tf-btn").forEach(b => b.classList.toggle("active", b.dataset.tf===tf));
+  const t = todayISO();
+  if (tf==="today") { $("tfStart").value=t; $("tfEnd").value=t; }
+  else if (tf==="yesterday") { const y=addDaysISO(t,-1); $("tfStart").value=y; $("tfEnd").value=y; }
+  else if (tf==="7d") { $("tfStart").value=addDaysISO(t,-6); $("tfEnd").value=t; }
+  else if (tf==="30d") { $("tfStart").value=addDaysISO(t,-29); $("tfEnd").value=t; }
+  else if (tf==="month") { $("tfStart").value=t.slice(0,8)+"01"; $("tfEnd").value=t; }
+  else { $("tfStart").value=""; $("tfEnd").value=""; }
+  renderChef();
+}
+function switchChefSub(s) {
+  chefSub = s;
+  document.querySelectorAll(".sub-btn").forEach(b => b.classList.toggle("active", b.dataset.sub===s));
+  renderChef();
+}
+function getFiltered(mod) {
+  const s = $("tfStart").value, e = $("tfEnd").value, p = $("tfPress").value || "ALL";
+  return db[mod].filter(r => {
+    const d = String(r.log_date).slice(0,10);
+    if (s && d < s) return false;
+    if (e && d > e) return false;
+    if (p!=="ALL" && r.press_name!==p) return false;
+    return true;
+  });
+}
+function csvDownload(name, headers, rows) {
+  const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
+  const csv = "\uFEFF" + [headers.map(q).join(";"), ...rows.map(r=>r.map(q).join(";"))].join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type:"text/csv;charset=utf-8;" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function destroyCharts() { Object.values(charts).forEach(c => { try { c?.destroy(); } catch {} }); charts = {}; }
+
+function topReasons(list, field) {
+  const m = {};
+  list.forEach(r => arr(r[field]).forEach(x => {
+    const k = String(x.desc||"Açıklama yok").trim();
+    m[k] = (m[k]||0) + Number(x.minutes||0);
+  }));
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6);
+}
+
+function renderChef() {
+  if (!isChief(currentUser)) return;
+  destroyCharts();
+  if (chefSub==="prod") renderChefProd();
+  else if (chefSub==="disc") renderChefDisc();
+  else if (chefSub==="maint") renderChefMaint();
+  else if (chefSub==="silo") renderChefSilo();
+  else if (chefSub==="gas") renderChefGas();
+  else if (chefSub==="admin") renderChefAdmin();
+}
+
+function renderChefProd() {
+  const list = getFiltered("prod");
+  const totQty = list.reduce((s,r)=>s+Number(r.produced_qty||0),0);
+  const totM2 = totQty * 0.72;
+  const totP = list.reduce((s,r)=>s+Number(r.total_press_downtime||0),0);
+  const totS = list.reduce((s,r)=>s+Number(r.total_glazing_downtime||0),0);
+  const totB = list.reduce((s,r)=>s+Number(r.total_maint_downtime||0),0);
+
+  const byDay = {};
+  list.forEach(r => {
+    const d = String(r.log_date).slice(0,10);
+    if (!byDay[d]) byDay[d] = { m2:0, p:0, s:0, b:0 };
+    byDay[d].m2 += Number(r.produced_qty||0)*0.72;
+    byDay[d].p += Number(r.total_press_downtime||0);
+    byDay[d].s += Number(r.total_glazing_downtime||0);
+    byDay[d].b += Number(r.total_maint_downtime||0);
+  });
+  const dates = Object.keys(byDay).sort();
+
+  const reasonBox = (title, cls, items) => `
+    <div class="card p-4 space-y-2">
+      <div class="text-xs font-extrabold ${cls}">${title}</div>${items.length ? items.map(([k,v])=>`<div class="flex justify-between text-xs border-b border-slate-100 pb-1"><span class="truncate pr-2">${esc(k)}</span><b>${v} dk</b></div>`).join("") : `<div class="text-xs text-slate-400">Veri yok</div>`}
+    </div>`;
+
+  $("chefContent").innerHTML = `
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="card p-4"><div class="lbl">Toplam Üretim (m²)</div><div class="text-xl font-black text-blue-700">${fmtNum(totM2,2)}</div></div>
+      <div class="card p-4"><div class="lbl">Toplam Adet</div><div class="text-xl font-black text-slate-800">${fmtNum(totQty)}</div></div>
+      <div class="card p-4 border-blue-200 bg-blue-50/40"><div class="lbl text-blue-700">Pres Duruşu</div><div class="text-xl font-black text-blue-800">${totP} dk</div></div>
+      <div class="card p-4 border-amber-200 bg-amber-50/40"><div class="lbl text-amber-700">Sırlama Duruşu</div><div class="text-xl font-black text-amber-800">${totS} dk</div></div>
+      <div class="card p-4 border-rose-200 bg-rose-50/40"><div class="lbl text-rose-700">Makina / Elektrik</div><div class="text-xl font-black text-rose-800">${totB} dk</div></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="card p-4"><div class="text-xs font-extrabold mb-2">Günlük Üretim (m²)</div><div class="h-60"><canvas id="cProdM2"></canvas></div></div>
+      <div class="card p-4"><div class="text-xs font-extrabold mb-2">Günlük Duruş Dağılımı (dk)</div><div class="h-60"><canvas id="cProdDt"></canvas></div></div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      ${reasonBox("En Çok Pres Duruşları","text-blue-700",topReasons(list,"press_downtimes"))}
+      ${reasonBox("En Çok Sırlama Duruşları","text-amber-700",topReasons(list,"glazing_downtimes"))}
+      ${reasonBox("En Çok Makina / Elektrik Duruşları","text-rose-700",topReasons(list,"maint_downtimes"))}
+    </div>
+    <div class="card p-4 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold">Detaylı Üretim &amp; Duruş Kayıtları (${list.length})</h3><button onclick="exportProdCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Excel (CSV) İndir</button></div>
+      <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 uppercase text-slate-500 border-b"><tr><th class="p-2.5">Tarih / Vardiya</th><th class="p-2.5">Pres</th><th class="p-2.5 text-right">Adet / m²</th><th class="p-2.5">Duruş Detayı</th><th class="p-2.5">Foto</th><th class="p-2.5">Operatör</th><th class="p-2.5 text-right">İşlem</th></tr></thead><tbody class="divide-y">
+        ${list.length ? list.map(r => {
+          const det
