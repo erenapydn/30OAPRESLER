@@ -830,7 +830,7 @@ function openLightboxRow(id, k, idx) {
   const r = db.prod.find(x => Number(x.id)===Number(id));
   const m = DT_META.find(x=>x.key===k);
   const p = arr(r?.[m.dbPhoto])[idx];
-  if (p) openLightbox(p.dataUrl, `${isoToTR(r.log_date)} · ${r.press_name} ·${m.label}`, p.caption);
+  if (p) openLightbox(p.dataUrl, `${isoToTR(r.log_date)} · ${r.press_name} · ${m.label}`, p.caption);
 }
 function closeLightbox(e) { if (!e || e.target.id==="lightboxModal") $("lightboxModal").classList.add("hidden"); }
 
@@ -853,7 +853,7 @@ function renderDiscQueue() {
   $("discQueueWrap").classList.toggle("hidden", !discQueue.length);
   $("discQueueList").innerHTML = discQueue.map((x,i) => `
     <div class="flex items-center justify-between bg-white border rounded-lg px-3 py-1.5 text-xs">
-      <span><b>${esc(x.disc_code)}</b> —${fmtNum(x.m2_value,2)} m²</span>
+      <span><b>${esc(x.disc_code)}</b> — ${fmtNum(x.m2_value,2)} m²</span>
       <button type="button" onclick="delDiscQueue(${i})" class="text-rose-600 font-bold">✕</button>
     </div>`).join("");
 }
@@ -1201,7 +1201,8 @@ function renderChefProd() {
 
   const reasonBox = (title, cls, items) => `
     <div class="card p-4 space-y-2">
-      <div class="text-xs font-extrabold ${cls}">${title}</div>${items.length ? items.map(([k,v])=>`<div class="flex justify-between text-xs border-b border-slate-100 pb-1"><span class="truncate pr-2">${esc(k)}</span><b>${v} dk</b></div>`).join("") : `<div class="text-xs text-slate-400">Veri yok</div>`}
+      <div class="text-xs font-extrabold ${cls}">${title}</div>
+      ${items.length ? items.map(([k,v])=>`<div class="flex justify-between text-xs border-b border-slate-100 pb-1"><span class="truncate pr-2">${esc(k)}</span><b>${v} dk</b></div>`).join("") : `<div class="text-xs text-slate-400">Veri yok</div>`}
     </div>`;
 
   $("chefContent").innerHTML = `
@@ -1225,4 +1226,187 @@ function renderChefProd() {
       <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold">Detaylı Üretim &amp; Duruş Kayıtları (${list.length})</h3><button onclick="exportProdCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Excel (CSV) İndir</button></div>
       <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 uppercase text-slate-500 border-b"><tr><th class="p-2.5">Tarih / Vardiya</th><th class="p-2.5">Pres</th><th class="p-2.5 text-right">Adet / m²</th><th class="p-2.5">Duruş Detayı</th><th class="p-2.5">Foto</th><th class="p-2.5">Operatör</th><th class="p-2.5 text-right">İşlem</th></tr></thead><tbody class="divide-y">
         ${list.length ? list.map(r => {
-          const det
+          const det = DT_META.map(m => arr(r[m.dbList]).map(x=>`<span class="inline-block px-1.5 py-0.5 rounded border text-[10px] mr-1 mb-1 ${m.row}"><b>${m.num}:${x.minutes}dk</b> ${esc(x.desc)}</span>`).join("")).join("");
+          return `<tr class="hover:bg-slate-50"><td class="p-2.5"><b>${isoToTR(r.log_date)}</b><div class="text-[11px] text-slate-500">${esc(r.shift)}</div></td><td class="p-2.5 font-bold">${esc(r.press_name)}</td><td class="p-2.5 text-right"><b>${fmtNum(r.produced_qty)}</b><div class="text-blue-700 font-bold">${fmtNum(r.produced_qty*0.72,2)} m²</div></td><td class="p-2.5 max-w-xs">${det||"—"}</td><td class="p-2.5">${photoBadgeHtml(r)}</td><td class="p-2.5 text-slate-600">${esc(r.operator_name||r.operator_phone||"—")}</td><td class="p-2.5">${actBtns("prod",r.id)}</td></tr>`;
+        }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Kayıt yok.</td></tr>`}
+      </tbody></table></div>
+    </div>`;
+
+  if (dates.length && window.Chart) {
+    charts.m2 = new Chart($("cProdM2"), { type:"bar", data:{ labels:dates.map(isoToTR), datasets:[{ label:"m²", data:dates.map(d=>+byDay[d].m2.toFixed(2)), backgroundColor:"#2563eb", borderRadius:6 }] }, options:{ responsive:true, maintainAspectRatio:false } });
+    charts.dt = new Chart($("cProdDt"), { type:"bar", data:{ labels:dates.map(isoToTR), datasets:[
+      { label:"Pres", data:dates.map(d=>byDay[d].p), backgroundColor:"#2563eb" },
+      { label:"Sırlama", data:dates.map(d=>byDay[d].s), backgroundColor:"#d97706" },
+      { label:"Makina/Elektrik", data:dates.map(d=>byDay[d].b), backgroundColor:"#dc2626" }
+    ] }, options:{ responsive:true, maintainAspectRatio:false, scales:{ x:{stacked:true}, y:{stacked:true} } } });
+  }
+}
+
+function exportProdCSV() {
+  const list = getFiltered("prod");
+  const fmtDt = a => arr(a).map(x=>`${x.minutes}dk ${x.desc}`).join(" | ");
+  csvDownload("pres_uretim_durus.csv",
+    ["Tarih","Vardiya","Pres","Hedef","Adet","m2","Pres Durus dk","Pres Detay","Sirlama Durus dk","Sirlama Detay","Makina/Elektrik dk","Bakim Detay","Operator"],
+    list.map(r=>[isoToTR(r.log_date),r.shift,r.press_name,9300,r.produced_qty,(r.produced_qty*0.72).toFixed(2).replace(".",","),r.total_press_downtime||0,fmtDt(r.press_downtimes),r.total_glazing_downtime||0,fmtDt(r.glazing_downtimes),r.total_maint_downtime||0,fmtDt(r.maint_downtimes),r.operator_name||r.operator_phone]));
+}
+
+function renderChefDisc() {
+  const list = getFiltered("disc");
+  const cards = DISCS.map(d => {
+    const sub = list.filter(r=>r.disc_code===d);
+    const avg = sub.length ? sub.reduce((s,r)=>s+Number(r.m2_value||0),0)/sub.length : 0;
+    return `<div class="card p-3.5"><div class="text-xs font-black text-blue-700">${d} (${sub.length})</div><div class="text-base font-black mt-1">${fmtNum(avg,0)} m²</div><div class="text-[10px] text-slate-500">Ortalama</div></div>`;
+  }).join("");
+  $("chefContent").innerHTML = `
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">${cards}</div>
+    <div class="card p-4 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold">Disk Değişim Geçmişi (${list.length})</h3><button onclick="exportDiscCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Excel (CSV) İndir</button></div>
+      <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 uppercase text-slate-500 border-b"><tr><th class="p-2.5">Tarih / Vardiya</th><th class="p-2.5">Pres</th><th class="p-2.5">Disk</th><th class="p-2.5 text-right">m²</th><th class="p-2.5">Operatör</th><th class="p-2.5 text-right">İşlem</th></tr></thead><tbody class="divide-y">
+        ${list.length ? list.map(r=>`<tr><td class="p-2.5"><b>${isoToTR(r.log_date)}</b> · ${esc(r.shift)}</td><td class="p-2.5 font-bold">${esc(r.press_name)}</td><td class="p-2.5"><span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">${esc(r.disc_code)}</span></td><td class="p-2.5 text-right font-black">${fmtNum(r.m2_value,2)}</td><td class="p-2.5">${esc(r.operator_name||r.operator_phone||"—")}</td><td class="p-2.5">${actBtns("disc",r.id)}</td></tr>`).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Kayıt yok.</td></tr>`}
+      </tbody></table></div>
+    </div>`;
+}
+function exportDiscCSV() {
+  csvDownload("disk_degisim.csv", ["Tarih","Vardiya","Pres","Disk","m2","Operator"], getFiltered("disc").map(r=>[isoToTR(r.log_date),r.shift,r.press_name,r.disc_code,String(r.m2_value).replace(".",","),r.operator_name||r.operator_phone]));
+}
+
+function renderChefMaint() {
+  const list = getFiltered("maint");
+  const cnt = MAINT_ITEMS.map(([k,l])=>`<div class="card p-3"><div class="text-[11px] font-bold text-slate-600">${esc(l)}</div><div class="text-xl font-black text-emerald-700 mt-1">${list.filter(r=>r[k]).length}</div></div>`).join("");
+  $("chefContent").innerHTML = `
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">${cnt}</div>
+    <div class="card p-4 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold">Periyodik Bakım Matrisi (${list.length})</h3><button onclick="exportMaintCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Excel (CSV) İndir</button></div>
+      <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 uppercase text-slate-500 border-b"><tr><th class="p-2">Tarih</th><th class="p-2">Pres</th>${MAINT_ITEMS.map(([,l])=>`<th class="p-2 text-center">${esc(l)}</th>`).join("")}<th class="p-2">Not</th><th class="p-2">Operatör</th><th class="p-2 text-right">İşlem</th></tr></thead><tbody class="divide-y">
+        ${list.length ? list.map(r=>`<tr><td class="p-2 font-bold">${isoToTR(r.log_date)}</td><td class="p-2 font-bold">${esc(r.press_name)}</td>${MAINT_ITEMS.map(([k])=>`<td class="p-2 text-center font-black ${r[k]?"text-emerald-700":"text-slate-300"}">${r[k]?"X":"—"}</td>`).join("")}<td class="p-2 max-w-[180px] truncate">${esc(r.note||"—")}</td><td class="p-2">${esc(r.operator_name||r.operator_phone||"—")}</td><td class="p-2">${actBtns("maint",r.id)}</td></tr>`).join("") : `<tr><td colspan="11" class="p-6 text-center text-slate-400">Kayıt yok.</td></tr>`}
+      </tbody></table></div>
+    </div>`;
+}
+function exportMaintCSV() {
+  csvDownload("periyodik_bakim.csv", ["Tarih","Pres",...MAINT_ITEMS.map(x=>x[1]),"Not","Operator"], getFiltered("maint").map(r=>[isoToTR(r.log_date),r.press_name,...MAINT_ITEMS.map(([k])=>r[k]?"X":""),r.note||"",r.operator_name||r.operator_phone]));
+}
+
+function renderChefSilo() {
+  const list = getFiltered("silo");
+  $("chefContent").innerHTML = `
+    <div class="card p-4 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold">Çalışan Silolar (${list.length})</h3><button onclick="exportSiloCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Excel (CSV) İndir</button></div>
+      <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 uppercase text-slate-500 border-b"><tr><th class="p-2">Tarih / Vardiya</th><th class="p-2">Pres</th>${[1,2,3,4,5,6,7,8].map(i=>`<th class="p-2 text-center">S${i}</th>`).join("")}<th class="p-2">Operatör</th><th class="p-2 text-right">İşlem</th></tr></thead><tbody class="divide-y">
+        ${list.length ? list.map(r=>`<tr><td class="p-2"><b>${isoToTR(r.log_date)}</b> · ${esc(r.shift)}</td><td class="p-2 font-bold">${esc(r.press_name)}</td>${[1,2,3,4,5,6,7,8].map(i=>`<td class="p-2 text-center font-bold">${esc(r[`silo_${i}`]||"—")}</td>`).join("")}<td class="p-2">${esc(r.operator_name||r.operator_phone||"—")}</td><td class="p-2">${actBtns("silo",r.id)}</td></tr>`).join("") : `<tr><td colspan="12" class="p-6 text-center text-slate-400">Kayıt yok.</td></tr>`}
+      </tbody></table></div>
+    </div>`;
+}
+function exportSiloCSV() {
+  csvDownload("calisan_silolar.csv", ["Tarih","Vardiya","Pres","Silo 1","Silo 2","Silo 3","Silo 4","Silo 5","Silo 6","Silo 7","Silo 8","Operator"], getFiltered("silo").map(r=>[isoToTR(r.log_date),r.shift,r.press_name,r.silo_1,r.silo_2,r.silo_3,r.silo_4,r.silo_5,r.silo_6,r.silo_7,r.silo_8,r.operator_name||r.operator_phone]));
+}
+
+function buildGasDiffMap() {
+  const diffMap = {}, byPress = {};
+  db.gas.forEach(r => { (byPress[r.press_name] ||= []).push(r); });
+  Object.values(byPress).forEach(arrP => {
+    arrP.sort((a,b)=> String(a.log_date).localeCompare(String(b.log_date)) || Number(a.id)-Number(b.id));
+    arrP.forEach((r,i) => { diffMap[r.id] = i===0 ? null : Number(r.meter_value) - Number(arrP[i-1].meter_value); });
+  });
+  return diffMap;
+}
+
+function renderChefGas() {
+  const list = getFiltered("gas"), diffMap = buildGasDiffMap();
+  const totDiff = list.reduce((s,r)=> s + (diffMap[r.id]!=null ? diffMap[r.id] : 0), 0);
+  const lastVal = list.length ? Number(list[0].meter_value) : 0;
+  const presses = [...new Set(list.map(r=>r.press_name))];
+  const dates = [...new Set(list.map(r=>String(r.log_date).slice(0,10)))].sort();
+  const colors = ["#ea580c","#2563eb","#16a34a","#9333ea","#dc2626"];
+
+  $("chefContent").innerHTML = `
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="card p-4"><div class="lbl">Kayıt Sayısı</div><div class="text-xl font-black">${list.length}</div></div>
+      <div class="card p-4"><div class="lbl">Son Okunan Sayaç</div><div class="text-xl font-black text-orange-700">${fmtNum(lastVal,2)} m³</div></div>
+      <div class="card p-4"><div class="lbl">Dönem Tüketim Farkı</div><div class="text-xl font-black text-emerald-700">${fmtNum(totDiff,2)} m³</div></div>
+    </div>
+    <div class="card p-4"><div class="text-xs font-extrabold mb-2">Pres Bazlı Gaz Sayaç Seyri (m³)</div><div class="h-60"><canvas id="cGas"></canvas></div></div>
+    <div class="card p-4 space-y-3">
+      <div class="flex justify-between items-center"><h3 class="text-sm font-extrabold">Gaz Sayaç Kayıtları (${list.length})</h3><button onclick="exportGasCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Excel (CSV) İndir</button></div>
+      <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 uppercase text-slate-500 border-b"><tr><th class="p-2.5">Tarih</th><th class="p-2.5">Pres</th><th class="p-2.5 text-right">Sayaç Değeri</th><th class="p-2.5 text-right">Fark (Tüketim)</th><th class="p-2.5">Operatör</th><th class="p-2.5 text-right">İşlem</th></tr></thead><tbody class="divide-y">
+        ${list.length ? list.map(r => {
+          const d = diffMap[r.id];
+          const dh = d==null ? `<span class="text-slate-400">İlk Okuma</span>` : `<span class="px-2 py-0.5 rounded font-bold border ${d>=0?"bg-emerald-50 text-emerald-700 border-emerald-200":"bg-rose-50 text-rose-700 border-rose-200"}">${d>=0?"+":""}${fmtNum(d,2)} m³</span>`;
+          return `<tr class="hover:bg-slate-50"><td class="p-2.5 font-bold">${isoToTR(r.log_date)}</td><td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">${esc(r.press_name)}</span></td><td class="p-2.5 text-right font-black text-orange-900">${fmtNum(r.meter_value,2)} m³</td><td class="p-2.5 text-right">${dh}</td><td class="p-2.5">${esc(r.operator_name||r.operator_phone||"—")}</td><td class="p-2.5">${actBtns("gas",r.id)}</td></tr>`;
+        }).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Kayıt yok.</td></tr>`}
+      </tbody></table></div>
+    </div>`;
+
+  if (dates.length && window.Chart) {
+    charts.gas = new Chart($("cGas"), {
+      type:"line",
+      data:{
+        labels: dates.map(isoToTR),
+        datasets: presses.map((p,idx)=>({
+          label:p,
+          data: dates.map(d => { const f=list.find(r=>r.press_name===p && String(r.log_date).slice(0,10)===d); return f?Number(f.meter_value):null; }),
+          borderColor: colors[idx%colors.length], backgroundColor: colors[idx%colors.length], spanGaps:true, tension:0.25
+        }))
+      },
+      options:{ responsive:true, maintainAspectRatio:false }
+    });
+  }
+}
+function exportGasCSV() {
+  const diffMap = buildGasDiffMap();
+  csvDownload("gaz_sayac.csv", ["Tarih","Pres","Sayac m3","Tuketim Farki m3","Operator"], getFiltered("gas").map(r=>[isoToTR(r.log_date),r.press_name,String(r.meter_value).replace(".",","),diffMap[r.id]==null?"Ilk Okuma":String(diffMap[r.id]).replace(".",","),r.operator_name||r.operator_phone]));
+}
+
+function renderChefAdmin() {
+  $("chefContent").innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="card p-4 space-y-3">
+        <h3 class="text-sm font-extrabold">Pres / Hat Tanımları</h3>
+        <div class="flex gap-2"><input id="newPressName" type="text" class="inp" placeholder="Örn: Pres-4" /><button onclick="addPress()" class="bg-blue-600 text-white font-bold text-xs px-4 rounded-xl">Ekle</button></div>
+        <div class="space-y-1.5">${db.presses.map(p=>`<div class="flex justify-between items-center bg-slate-50 border rounded-xl px-3 py-2 text-xs font-bold"><span>${esc(p.press_name)}</span><button onclick="delPress(${Number(p.id)})" class="text-rose-600 hover:underline">Sil</button></div>`).join("")}</div>
+      </div>
+      <div class="card p-4 space-y-3">
+        <h3 class="text-sm font-extrabold">Kayıtlı Kullanıcı Hesapları (${db.users.length})</h3>
+        <div class="space-y-1.5">${db.users.map(u=>`<div class="flex justify-between items-center bg-slate-50 border rounded-xl px-3 py-2 text-xs"><div><b>${esc(u.full_name)}</b> · ${esc(u.phone)} <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${isChief(u)?"bg-amber-100 text-amber-800":"bg-blue-100 text-blue-800"}">${isChief(u)?"ŞEF":"Operatör"}</span></div>${isChief(u)?"":`<button onclick="delUser(${Number(u.id)})" class="text-rose-600 font-bold hover:underline">Sil</button>`}</div>`).join("")}</div>
+      </div>
+    </div>`;
+}
+async function addPress() {
+  const name = $("newPressName").value.trim();
+  if (!name) return;
+  const { error } = await sb.from("app_presses").insert({ press_name:name });
+  if (error) return toast(friendlyErr(error), "err");
+  toast("Pres eklendi."); await loadAll(); renderChefAdmin();
+}
+async function delPress(id) {
+  if (!confirm("Bu presi silmek istiyor musunuz?")) return;
+  const { error } = await sb.from("app_presses").delete().eq("id", id);
+  if (error) return toast(friendlyErr(error), "err");
+  await loadAll(); renderChefAdmin();
+}
+async function delUser(id) {
+  if (!confirm("Bu operatör hesabını silmek istiyor musunuz?")) return;
+  const { error } = await sb.from("app_users").delete().eq("id", id);
+  if (error) return toast(friendlyErr(error), "err");
+  await loadAll(); renderChefAdmin();
+}
+
+window.addEventListener("error", e => { console.error("Uygulama hatası:", e.message); });
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeLightbox(); });
+
+(function initApp() {
+  const t = todayISO();
+  ["prodDate","discDate","maintDate","siloDate","gasDate"].forEach(id => $(id).value = t);
+  $("maintDateTR").value = isoToTR(t);
+  $("gasDateTR").value = isoToTR(t);
+  $("tfStart").value = addDaysISO(t, -6);
+  $("tfEnd").value = t;
+  buildDowntimeCards();
+  buildDiscButtons();
+  buildMaintBoxes();
+  buildSiloInputs();
+  fillPressSelects();
+  initSupabase();
+})();
+</script>
+</body>
+</html>
