@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pres Üretim, Silo, Disk, Bakım &amp; Gaz Takip</title>
+  <title>Pres Üretim, Silo, Disk, Bakım, Gaz &amp; Eğitim</title>
   <link rel="icon" href="data:," />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -20,6 +20,16 @@
     .inp { width:100%; border:1px solid #cbd5e1; border-radius:.65rem; padding:.55rem .75rem; font-size:.875rem; background:#fff; outline:none; }
     .inp:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
     .lbl { display:block; font-size:.72rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:.03em; margin-bottom:.3rem; }
+    .pdf-backdrop { background:#475569; border-radius:1rem; padding:1.25rem .75rem; box-shadow:inset 0 2px 10px rgba(15,23,42,.35); }
+    .pdf-page { background:#fff; max-width:52rem; margin:0 auto; border:1px solid #cbd5e1; box-shadow:0 16px 40px rgba(15,23,42,.35); }
+    .pdf-step { break-inside:avoid; page-break-inside:avoid; }
+    @media print {
+      body { background:#fff !important; }
+      header, #toastWrap, .no-print { display:none !important; }
+      main { max-width:100% !important; padding:0 !important; margin:0 !important; }
+      .pdf-backdrop { background:#fff !important; padding:0 !important; box-shadow:none !important; }
+      .pdf-page { box-shadow:none !important; border:none !important; max-width:100% !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -27,7 +37,7 @@
 <div id="toastWrap" class="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 max-w-sm"></div>
 
 <!-- BAĞLANTI AYARLARI MODALI -->
-<div id="setupModal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="setupModal" class="hidden fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
   <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
     <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
       <h3 class="font-bold text-base">Supabase Bağlantı Ayarları</h3>
@@ -46,16 +56,16 @@
 </div>
 
 <!-- FOTOĞRAF BÜYÜTME MODALI -->
-<div id="lightboxModal" onclick="closeLightbox(event)" class="hidden fixed inset-0 z-[85] bg-slate-950/85 flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+<div id="lightboxModal" onclick="closeLightbox(event)" class="hidden fixed inset-0 z-[85] bg-slate-950/85 flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
     <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
       <span id="lbTitle" class="text-sm font-bold truncate pr-4">Fotoğraf Önizleme</span>
       <button type="button" onclick="closeLightbox()" class="text-slate-300 hover:text-white text-xl leading-none">✕</button>
     </div>
-    <div class="bg-slate-100 flex items-center justify-center max-h-[70vh] overflow-auto">
-      <img id="lbImg" src="" alt="Duruş fotoğrafı" class="max-h-[70vh] w-auto object-contain" />
+    <div class="bg-slate-100 flex items-center justify-center max-h-[75vh] overflow-auto">
+      <img id="lbImg" src="" alt="Görsel" class="max-h-[75vh] w-auto object-contain" />
     </div>
-    <div id="lbCaption" class="p-4 text-sm text-slate-700 bg-white border-t border-slate-200"></div>
+    <div id="lbCaption" class="p-4 text-sm text-slate-700 bg-white border-t border-slate-200 whitespace-pre-line max-h-40 overflow-y-auto"></div>
   </div>
 </div>
 
@@ -69,7 +79,7 @@
       </div>
       <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-600 flex items-center justify-center text-2xl shadow-lg mb-3">🏭</div>
       <h1 class="text-xl font-extrabold tracking-tight">Pres Üretim, Silo, Disk &amp; Bakım</h1>
-      <p class="text-xs text-slate-400 mt-1">Canlı Supabase SQL Veri Giriş ve Yönetim Sistemi</p>
+      <p class="text-xs text-slate-400 mt-1">Canlı Supabase SQL Veri Giriş ve Eğitim Sistemi</p>
     </div>
 
     <div id="authAlert" class="hidden mx-5 mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs leading-relaxed"></div>
@@ -135,6 +145,7 @@
         <button type="button" onclick="switchTab('maint')" data-tab="maint" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-white/15 bg-white/5 text-slate-100">Periyodik Bakım</button>
         <button type="button" onclick="switchTab('silo')" data-tab="silo" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-white/15 bg-white/5 text-slate-100">Çalışan Silolar</button>
         <button type="button" onclick="switchTab('gas')" data-tab="gas" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-white/15 bg-white/5 text-slate-100">Gaz Sayaç</button>
+        <button type="button" onclick="switchTab('edu')" data-tab="edu" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-400/40 bg-emerald-500/15 text-emerald-100">📚 Eğitim</button>
         <button type="button" id="chefTabBtn" onclick="switchTab('chef')" data-tab="chef" class="hidden tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-400/50 bg-amber-500/20 text-amber-200">📊 Şef Data &amp; Analiz</button>
       </div>
     </nav>
@@ -196,7 +207,6 @@
           <div><label class="lbl">Pres / Hat</label><select id="discPress" class="inp press-sel"></select></div>
         </div>
 
-        <!-- DİSK İSİMLERİNİN ÜSTÜNDEKİ DİSK STOĞU ALANI -->
         <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm border border-slate-800">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-lg shrink-0">💿</div>
@@ -318,7 +328,80 @@
       </div>
     </section>
 
-    <!-- 6. ŞEF DATA & ANALİZ PANELİ -->
+    <!-- 6. EĞİTİM & PROSEDÜRLER -->
+    <section id="sec-edu" class="hidden space-y-4">
+      <!-- 6A: KONU LİSTESİ (ALT ALTA) -->
+      <div id="eduListView" class="space-y-4">
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">📚 Operatör Eğitim &amp; Prosedür Rehberi</h2>
+              <p class="text-xs text-slate-500 mt-0.5">İncelemek istediğiniz konu başlığına tıklayarak adım adım görselli eğitim dokümanını açabilirsiniz.</p>
+            </div>
+            <button type="button" id="eduCreateBtn" onclick="openEduForm(null)" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow">＋ Eğitim Yarat (Şef)</button>
+          </div>
+          <div>
+            <input id="eduSearchInp" type="text" oninput="renderEduList()" class="inp text-xs sm:text-sm" placeholder="Konu başlığı ara..." />
+          </div>
+          <div id="eduTopicsStack" class="flex flex-col gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- 6B: ŞEF EĞİTİM OLUŞTURMA / DÜZENLEME EKRANI -->
+      <div id="eduFormView" class="hidden space-y-4">
+        <div class="card p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div>
+              <div id="eduFormBadge" class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Şef Eğitim Editörü</div>
+              <h2 id="eduFormHeading" class="text-base sm:text-lg font-black text-slate-900">Yeni Eğitim Yarat</h2>
+            </div>
+            <button type="button" onclick="showEduList()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl">← Konu Listesine Dön</button>
+          </div>
+
+          <div>
+            <label class="lbl">Eğitim / Konu Başlığı</label>
+            <input id="eduTitleInp" type="text" class="inp font-extrabold text-base" placeholder="Örn: Pres Disk Değişimi ve Merkezleme Prosedürü" />
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="lbl mb-0">Eğitim Adımları (Fotoğraf ve Altına Açıklama)</label>
+              <span id="eduStepCountBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">0 Adım</span>
+            </div>
+
+            <div id="eduStepsContainer" class="space-y-4"></div>
+
+            <button type="button" onclick="addEduStep()" class="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-blue-400 bg-blue-50/70 hover:bg-blue-100/80 text-blue-800 font-extrabold text-sm flex items-center justify-center gap-2 transition">
+              <span class="w-7 h-7 rounded-full bg-blue-600 text-white font-black text-base flex items-center justify-center leading-none">＋</span>
+              <span>Fotoğraf ve Altına Açıklama Kutusu Ekle</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200">
+            <button type="button" onclick="showEduList()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-5 py-2.5 rounded-xl">İptal</button>
+            <button type="button" id="eduSaveBtn" onclick="saveEdu()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-6 py-2.5 rounded-xl shadow">💾 Eğitimi Kaydet</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6C: PDF FORMATINDA OKUMA EKRANI -->
+      <div id="eduReadView" class="hidden space-y-3">
+        <div class="card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 no-print">
+          <button type="button" onclick="showEduList()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs px-3.5 py-2 rounded-xl">← Tüm Eğitim Konularına Dön</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl">🖨️ PDF / Yazdır</button>
+            <button type="button" id="eduReadEditBtn" onclick="editCurrentEdu()" class="hidden bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl">✏️ Eğitimi Düzenle</button>
+            <button type="button" id="eduReadDelBtn" onclick="deleteCurrentEdu()" class="hidden bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl">🗑️ Sil</button>
+          </div>
+        </div>
+
+        <div class="pdf-backdrop">
+          <article id="eduPdfSheet" class="pdf-page p-5 sm:p-10 rounded-sm"></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ŞEF DATA & ANALİZ PANELİ -->
     <section id="sec-chef" class="hidden space-y-4">
       <div class="card p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -373,7 +456,9 @@ const TABLES = { prod:"production_logs", disc:"disc_changes", maint:"maintenance
 
 let sb = null, rtChan = null, rtTimer = null, currentUser = null;
 let runtimeCfg = { url:"", key:"" };
-let db = { users:[], presses:[], prod:[], disc:[], maint:[], silo:[], gas:[], discStock:0, discStockMeta:null };
+let db = { users:[], presses:[], prod:[], disc:[], maint:[], silo:[], gas:[], discStock:0, discStockMeta:null, eduList:[] };
+let eduCache = {};
+let eduEditId = null, eduActiveReadId = null, eduStepsDraft = [], eduMode = "list";
 let dtDraft = { press:[], glazing:[], maint:[] };
 let photoDraft = { press:[], glazing:[], maint:[] };
 let selDisc = "DT1", discQueue = [], maintDraft = {};
@@ -444,8 +529,9 @@ function showAuthAlert(msg) {
 
 function friendlyErr(err) {
   const m = String(err?.message || err || "");
+  if (/training_guides/i.test(m)) return "Eğitim tablosu (training_guides) henüz oluşturulmamış. Paylaşılan yeni SQL kodunu Supabase SQL Editor'de çalıştırın.";
   if (/column .* does not exist/i.test(m)) return "Veritabanında eksik sütun var. Son Supabase SQL kodunu SQL Editor'de çalıştırın.";
-  if (/relation .* does not exist/i.test(m)) return "Eksik tablo bulundu (disc_stock vb.). Son Supabase SQL kodunu SQL Editor'de çalıştırın.";
+  if (/relation .* does not exist/i.test(m)) return "Eksik tablo bulundu. Son Supabase SQL kodunu SQL Editor'de çalıştırın.";
   if (/permission denied|row-level security|RLS/i.test(m)) return "RLS izin hatası. SQL kodunu 'Run without RLS' ile çalıştırın.";
   if (/Invalid API key|JWT|apikey/i.test(m)) return "API anahtarı geçersiz. Publishable veya anon public anahtarınızı kontrol edin.";
   return m || "Bilinmeyen bağlantı hatası.";
@@ -453,8 +539,7 @@ function friendlyErr(err) {
 
 function openSetupModal() {
   const c = getCfg();
-  $("cfgUrl").value = c.url;
-  $("cfgKey").value = c.key;
+  $("cfgUrl").value = c.url; $("cfgKey").value = c.key;
   $("setupModal").classList.remove("hidden");
 }
 function closeSetupModal() { $("setupModal").classList.add("hidden"); }
@@ -500,7 +585,7 @@ async function initSupabase(overrideUrl, overrideKey) {
     const { error } = await Promise.race([sb.from("app_presses").select("id").limit(1), timeoutP]);
     if (error) throw error;
     setConnState("ok", "Canlı SQL Bağlı");
-    await loadAll();
+    await Promise.all([loadAll(), loadEduList()]);
     subscribeRT();
     const saved = safeLSGet("pres_user") || safeSSGet("pres_user");
     if (saved && !currentUser) {
@@ -544,7 +629,21 @@ async function loadAll() {
   if (firstErr) toast(friendlyErr(firstErr), "warn");
   fillPressSelects();
   renderDiscStockUI();
-  if (currentUser) { renderMyTables(); if (isChief(currentUser) && currentTab==="chef") renderChef(); }
+  if (currentUser) {
+    renderMyTables();
+    if (isChief(currentUser) && currentTab==="chef") renderChef();
+  }
+}
+
+async function loadEduList() {
+  if (!sb) return;
+  const { data, error } = await sb.from("training_guides").select("id,title,step_count,created_by,created_at,updated_at").order("id", { ascending:true });
+  if (error) {
+    if (currentTab === "edu") toast(friendlyErr(error), "warn");
+    return;
+  }
+  db.eduList = data || [];
+  if (currentUser && currentTab === "edu" && eduMode === "list") renderEduList();
 }
 
 function subscribeRT() {
@@ -558,6 +657,15 @@ function subscribeRT() {
         if (currentUser && isChief(currentUser) && tbl!=="app_users") toast("Canlı veri güncellendi.", "live");
       }, 250);
     });
+  });
+  rtChan.on("postgres_changes", { event:"*", schema:"public", table:"training_guides" }, async payload => {
+    const changedId = payload?.new?.id || payload?.old?.id;
+    if (changedId) delete eduCache[changedId];
+    await loadEduList();
+    if (currentTab === "edu" && eduMode === "read" && eduActiveReadId && Number(changedId) === Number(eduActiveReadId)) {
+      if (payload.eventType === "DELETE") showEduList();
+      else openEduTopic(eduActiveReadId, true);
+    }
   });
   rtChan.subscribe();
 }
@@ -581,10 +689,7 @@ async function saveDiscStock(inpId = "chiefStockInp") {
   const val = Number(raw);
   if (raw === "" || !Number.isInteger(val) || val < 0) return toast("Lütfen 0 veya daha büyük tam sayı stok girin (Örn: 600).", "warn");
   const { error } = await sb.from("disc_stock").upsert({
-    id: 1,
-    current_stock: val,
-    updated_by: currentUser.full_name || currentUser.phone,
-    updated_at: new Date().toISOString()
+    id: 1, current_stock: val, updated_by: currentUser.full_name || currentUser.phone, updated_at: new Date().toISOString()
   }, { onConflict: "id" });
   if (error) return toast(friendlyErr(error), "err");
   if (el) el.value = "";
@@ -636,6 +741,7 @@ function enterApp(u, remember) {
   $("userBadge").textContent = `${chief?"Şef":"Operatör"}: ${u.full_name} (${u.phone})`;
   $("chefTabBtn").classList.toggle("hidden", !chief);
   $("headerGearBtn").classList.toggle("hidden", !chief);
+  $("eduCreateBtn").classList.toggle("hidden", !chief);
   renderDiscStockUI();
   switchTab("prod");
 }
@@ -652,10 +758,12 @@ function logout() {
 function switchTab(t) {
   if (t==="chef" && !isChief(currentUser)) return toast("Bu alan yalnızca Şef hesabına açıktır.", "warn");
   currentTab = t;
-  ["prod","disc","maint","silo","gas","chef"].forEach(k => $(`sec-${k}`).classList.toggle("hidden", k!==t));
+  ["prod","disc","maint","silo","gas","edu","chef"].forEach(k => $(`sec-${k}`).classList.toggle("hidden", k!==t));
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab===t));
   renderDiscStockUI();
-  if (t==="chef") renderChef(); else renderMyTables();
+  if (t==="chef") renderChef();
+  else if (t==="edu") { showEduList(); loadEduList(); }
+  else renderMyTables();
 }
 
 function fillPressSelects() {
@@ -745,7 +853,7 @@ function renderDtCard(k) {
   if ($("prodTotalBar")) $("prodTotalBar").textContent = `Toplam Duruş: ${sumKey("press")+sumKey("glazing")+sumKey("maint")} dk (Pres: ${sumKey("press")} | Sırlama: ${sumKey("glazing")} | Bakım: ${sumKey("maint")})`;
 }
 
-function compressImage(file) {
+function compressImage(file, max=800, quality=0.65) {
   return new Promise((res, rej) => {
     const fr = new FileReader();
     fr.onerror = () => rej(new Error("Okuma hatası"));
@@ -753,11 +861,11 @@ function compressImage(file) {
       const img = new Image();
       img.onerror = () => rej(new Error("Görsel hatası"));
       img.onload = () => {
-        const max = 800; let w = img.width, h = img.height;
+        let w = img.width, h = img.height;
         if (w>max || h>max) { const r = Math.min(max/w, max/h); w=Math.round(w*r); h=Math.round(h*r); }
         const c = document.createElement("canvas"); c.width=w; c.height=h;
         c.getContext("2d").drawImage(img, 0, 0, w, h);
-        res(c.toDataURL("image/jpeg", 0.65));
+        res(c.toDataURL("image/jpeg", quality));
       };
       img.src = fr.result;
     };
@@ -770,7 +878,7 @@ async function handlePhotos(k, input) {
   input.value = "";
   for (const f of files) {
     if (photoDraft[k].length >= 6) { toast("Bir duruş türüne en fazla 6 fotoğraf eklenebilir.", "warn"); break; }
-    try { photoDraft[k].push({ dataUrl: await compressImage(f), caption:"" }); }
+    try { photoDraft[k].push({ dataUrl: await compressImage(f, 800, 0.65), caption:"" }); }
     catch { toast("Görsel işlenemedi: " + f.name, "warn"); }
   }
   renderPhotoList(k);
@@ -789,7 +897,7 @@ function renderPhotoList(k) {
 function openLightbox(src, title, caption) {
   const ok = safeImg(src); if (!ok) return;
   $("lbImg").src = ok;
-  $("lbTitle").textContent = title || "Duruş Fotoğrafı";
+  $("lbTitle").textContent = title || "Görsel Önizleme";
   $("lbCaption").textContent = caption || "Açıklama girilmedi.";
   $("lightboxModal").classList.remove("hidden");
 }
@@ -803,6 +911,319 @@ function openLightboxRow(id, k, idx) {
 }
 function closeLightbox(e) { if (!e || e.target.id==="lightboxModal") $("lightboxModal").classList.add("hidden"); }
 
+/* ==================== EĞİTİM MODÜLÜ (ŞEF YÖNETİMLİ / PDF OKUMA MODLU) ==================== */
+function setEduMode(mode) {
+  eduMode = mode;
+  $("eduListView").classList.toggle("hidden", mode !== "list");
+  $("eduFormView").classList.toggle("hidden", mode !== "form");
+  $("eduReadView").classList.toggle("hidden", mode !== "read");
+  $("eduCreateBtn").classList.toggle("hidden", !isChief(currentUser));
+}
+
+function showEduList() {
+  setEduMode("list");
+  renderEduList();
+}
+
+function renderEduList() {
+  constchief = isChief(currentUser);
+  $("eduCreateBtn").classList.toggle("hidden", !constchief);
+  const q = ($("eduSearchInp")?.value || "").toLowerCase().trim();
+  const list = db.eduList.filter(x => !q || String(x.title||"").toLowerCase().includes(q));
+  const wrap = $("eduTopicsStack");
+  if (!list.length) {
+    wrap.innerHTML = `<div class="border-2 border-dashed border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-400">${db.eduList.length ? "Aramanızla eşleşen eğitim konusu bulunamadı." : "Henüz eğitim konusu eklenmemiş."}${constchief && !db.eduList.length ? " Sağ üstteki <b>＋ Eğitim Yarat (Şef)</b> butonuyla ilk prosedürü oluşturabilirsiniz." : ""}</div>`;
+    return;
+  }
+  wrap.innerHTML = list.map((item, idx) => {
+    const dt = isoToTR(String(item.updated_at || item.created_at || "").slice(0,10));
+    const docCode = `EGT-${String(item.id).padStart(3,"0")}`;
+    return `
+      <div onclick="openEduTopic(${Number(item.id)})" class="group cursor-pointer bg-white hover:bg-blue-50/60 border border-slate-200 hover:border-blue-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 transition shadow-sm">
+        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+          <div class="w-11 h-11 rounded-xl bg-rose-600 text-white font-black text-xs flex flex-col items-center justify-center shrink-0 shadow-sm">
+            <span>PDF</span><span class="text-[10px] opacity-85">#${idx+1}</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-blue-800 truncate">${esc(item.title)}</div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 mt-0.5">
+              <span class="font-mono font-bold text-slate-600">${docCode}</span>
+              <span>•</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">${Number(item.step_count||0)} Görselli Adım</span>
+              ${dt ? `<span>•</span><span>Güncelleme: ${esc(dt)}</span>` : ""}
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+          <button type="button" onclick="openEduTopic(${Number(item.id)})" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Dokümanı Aç →</button>
+          ${constchief ? `
+            <button type="button" onclick="openEduForm(${Number(item.id)})" title="Eğitimi Düzenle" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">✏️</button>
+            <button type="button" onclick="deleteEduById(${Number(item.id)})" title="Eğitimi Sil" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">🗑️</button>
+          ` : ""}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+async function fetchEduFull(id, force=false) {
+  if (!force && eduCache[id]) return eduCache[id];
+  const { data, error } = await sb.from("training_guides").select("*").eq("id", id).single();
+  if (error) { toast(friendlyErr(error), "err"); return null; }
+  eduCache[id] = data;
+  return data;
+}
+
+async function openEduForm(id=null) {
+  if (!isChief(currentUser)) return toast("Eğitim ekleme ve düzenleme yetkisi yalnızca Şef hesabına aittir.", "warn");
+  eduEditId = id ? Number(id) : null;
+  if (eduEditId) {
+    toast("Eğitim verileri yükleniyor...", "live");
+    const doc = await fetchEduFull(eduEditId, true);
+    if (!doc) return;
+    $("eduFormHeading").textContent = "Eğitimi Düzenle";
+    $("eduSaveBtn").textContent = "💾 Değişiklikleri Güncelle";
+    $("eduTitleInp").value = doc.title || "";
+    eduStepsDraft = arr(doc.steps).map(s => ({ photo: safeImg(s.photo), desc: String(s.desc || "") }));
+  } else {
+    $("eduFormHeading").textContent = "Yeni Eğitim Yarat";
+    $("eduSaveBtn").textContent = "💾 Eğitimi Kaydet";
+    $("eduTitleInp").value = "";
+    eduStepsDraft = [];
+  }
+  setEduMode("form");
+  renderEduStepsForm();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function addEduStep() {
+  if (!isChief(currentUser)) return;
+  eduStepsDraft.push({ photo:"", desc:"" });
+  renderEduStepsForm();
+  setTimeout(() => {
+    const cards = document.querySelectorAll(".edu-step-editor");
+    cards[cards.length - 1]?.scrollIntoView({ behavior:"smooth", block:"center" });
+  }, 50);
+}
+
+function removeEduStep(idx) {
+  eduStepsDraft.splice(idx, 1);
+  renderEduStepsForm();
+}
+
+function moveEduStep(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= eduStepsDraft.length) return;
+  const tmp = eduStepsDraft[idx];
+  eduStepsDraft[idx] = eduStepsDraft[target];
+  eduStepsDraft[target] = tmp;
+  renderEduStepsForm();
+}
+
+function updateEduStepDesc(idx, val) {
+  if (eduStepsDraft[idx]) eduStepsDraft[idx].desc = val;
+}
+
+async function handleEduStepPhoto(idx, input) {
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file || !eduStepsDraft[idx]) return;
+  try {
+    eduStepsDraft[idx].photo = await compressImage(file, 900, 0.68);
+    renderEduStepsForm();
+  } catch {
+    toast("Fotoğraf işlenemedi, lütfen başka bir görsel deneyin.", "warn");
+  }
+}
+
+function clearEduStepPhoto(idx) {
+  if (!eduStepsDraft[idx]) return;
+  eduStepsDraft[idx].photo = "";
+  renderEduStepsForm();
+}
+
+function renderEduStepsForm() {
+  $("eduStepCountBadge").textContent = `${eduStepsDraft.length} Adım`;
+  const box = $("eduStepsContainer");
+  if (!eduStepsDraft.length) {
+    box.innerHTML = `<div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-500">Henüz adım eklenmedi. Aşağıdaki <b>＋ Fotoğraf ve Altına Açıklama Kutusu Ekle</b> butonuna her bastığınızda yeni bir fotoğraf + açıklama alanı açılır (3 kez basarsanız 3 adet, 15 kez basarsanız 15 adet).</div>`;
+    return;
+  }
+  box.innerHTML = eduStepsDraft.map((st, i) => {
+    const img = safeImg(st.photo);
+    return `
+      <div class="edu-step-editor bg-slate-50 border border-slate-300 rounded-2xl p-4 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+          <span class="inline-flex items-center gap-2 font-black text-xs sm:text-sm text-slate-900">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs">${i+1}</span>
+            <span>${i+1}. Fotoğraf ve Açıklama Alanı</span>
+          </span>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="moveEduStep(${i},-1)" ${i===0?"disabled":""} class="px-2 py-1 rounded-lg border bg-white text-xs font-bold disabled:opacity-30" title="Yukarı Taşı">↑</button>
+            <button type="button" onclick="moveEduStep(${i},1)" ${i===eduStepsDraft.length-1?"disabled":""} class="px-2 py-1 rounded-lg border bg-white text-xs font-bold disabled:opacity-30" title="Aşağı Taşı">↓</button>
+            <button type="button" onclick="removeEduStep(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">✕ Kaldır</button>
+          </div>
+        </div>
+
+        <div>
+          <input id="eduFile-${i}" type="file" accept="image/*" class="hidden" onchange="handleEduStepPhoto(${i}, this)" />
+          ${img ? `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2 text-center">
+              <img src="${img}" onclick="openLightbox(eduStepsDraft[${i}].photo, 'Adım ${i+1}', eduStepsDraft[${i}].desc)" class="max-h-72 w-auto mx-auto rounded-lg border cursor-zoom-in object-contain" />
+              <div class="flex justify-center gap-2 pt-1">
+                <button type="button" onclick="document.getElementById('eduFile-${i}').click()" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold">📷 Fotoğrafı Değiştir</button>
+                <button type="button" onclick="clearEduStepPhoto(${i})" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Fotoğrafı Sil</button>
+              </div>
+            </div>
+          ` : `
+            <button type="button" onclick="document.getElementById('eduFile-${i}').click()" class="w-full py-8 px-4 rounded-xl border-2 border-dashed border-slate-300 bg-white hover:bg-blue-50/50 hover:border-blue-400 text-slate-600 flex flex-col items-center justify-center gap-1.5 transition">
+              <span class="text-2xl">📷</span>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800">${i+1}. Adım İçin Fotoğraf Seçin veya Çekin</span>
+              <span class="text-[11px] text-slate-400">Tıklayarak cihazınızdan görsel yükleyin</span>
+            </button>
+          `}
+        </div>
+
+        <div>
+          <label class="lbl">${i+1}. Fotoğrafın Altındaki Açıklama</label>
+          <textarea rows="3" oninput="updateEduStepDesc(${i}, this.value)" class="inp text-sm leading-relaxed" placeholder="Bu adımda operatörün yapması gereken işlemi ayrıntılı şekilde yazın...">${esc(st.desc)}</textarea>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+async function saveEdu() {
+  if (!isChief(currentUser)) return toast("Bu işlem yalnızca Şef hesabına açıktır.", "warn");
+  if (!sb) return toast("Veritabanı bağlantısı yok.", "err");
+  const title = $("eduTitleInp").value.trim();
+  if (!title) return toast("Lütfen eğitim konu başlığını yazın.", "warn");
+  const cleanedSteps = eduStepsDraft
+    .map(s => ({ photo: safeImg(s.photo), desc: String(s.desc || "").trim() }))
+    .filter(s => s.photo || s.desc);
+  if (!cleanedSteps.length) return toast("Lütfen ＋ butonuna basarak en az 1 fotoğraf veya açıklama adımı ekleyin.", "warn");
+
+  const btn = $("eduSaveBtn");
+  const prevTxt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "⏳ Kaydediliyor...";
+  try {
+    const payload = {
+      title,
+      step_count: cleanedSteps.length,
+      steps: cleanedSteps,
+      created_by: currentUser.full_name || "Pres Şefi",
+      updated_at: new Date().toISOString()
+    };
+    let savedId = eduEditId;
+    if (eduEditId) {
+      const { error } = await sb.from("training_guides").update(payload).eq("id", eduEditId);
+      if (error) throw error;
+      delete eduCache[eduEditId];
+      toast("Eğitim dokümanı güncellendi.");
+    } else {
+      const { data, error } = await sb.from("training_guides").insert(payload).select("id").single();
+      if (error) throw error;
+      savedId = data?.id;
+      toast("Yeni eğitim konusu oluşturuldu.");
+    }
+    await loadEduList();
+    if (savedId) await openEduTopic(savedId, true);
+    else showEduList();
+  } catch (err) {
+    toast(friendlyErr(err), "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = prevTxt;
+  }
+}
+
+async function openEduTopic(id, force=false) {
+  eduActiveReadId = Number(id);
+  setEduMode("read");
+  const chief = isChief(currentUser);
+  $("eduReadEditBtn").classList.toggle("hidden", !chief);
+  $("eduReadDelBtn").classList.toggle("hidden", !chief);
+  $("eduPdfSheet").innerHTML = `<div class="py-16 text-center text-sm font-bold text-slate-400">📄 Eğitim dokümanı yükleniyor...</div>`;
+
+  const doc = await fetchEduFull(eduActiveReadId, force);
+  if (!doc) { showEduList(); return; }
+  const steps = arr(doc.steps);
+  const docCode = `EGT-${String(doc.id).padStart(3,"0")}`;
+  const dt = isoToTR(String(doc.updated_at || doc.created_at || "").slice(0,10));
+
+  $("eduPdfSheet").innerHTML = `
+    <div class="border-2 border-slate-800 rounded-sm overflow-hidden mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-4 border-b-2 border-slate-800 bg-slate-50">
+        <div class="sm:col-span-3 p-4 sm:border-r-2 border-slate-800 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center text-lg shrink-0">🏭</div>
+          <div>
+            <div class="text-[10px] font-black uppercase tracking-widest text-slate-500">PRES BÖLÜMÜ — STANDART OPERASYON &amp; EĞİTİM PROSEDÜRÜ</div>
+            <h1 class="text-lg sm:text-2xl font-black text-slate-900 leading-snug mt-0.5">${esc(doc.title)}</h1>
+          </div>
+        </div>
+        <div class="p-3 text-[11px] space-y-1 bg-white flex flex-col justify-center">
+          <div class="flex justify-between"><span class="text-slate-500 font-bold">Doküman No:</span><b class="font-mono">${docCode}</b></div>
+          <div class="flex justify-between"><span class="text-slate-500 font-bold">Güncelleme:</span><b>${esc(dt || "—")}</b></div>
+          <div class="flex justify-between"><span class="text-slate-500 font-bold">Toplam Adım:</span><b>${steps.length}</b></div>
+          <div class="flex justify-between"><span class="text-slate-500 font-bold">Hazırlayan:</span><b>${esc(doc.created_by || "Pres Şefi")}</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-8">
+      ${steps.map((st, i) => {
+        const img = safeImg(st.photo);
+        return `
+          <div class="pdf-step border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+            <div class="bg-slate-900 text-white px-4 py-2 flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-black tracking-wide">ADIM ${i+1}</span>
+              <span class="text-[11px] text-slate-300">${docCode} · ${i+1} / ${steps.length}</span>
+            </div>
+            ${img ? `
+              <div class="bg-slate-100 p-3 sm:p-5 flex flex-col items-center border-b border-slate-200">
+                <img src="${img}" onclick="openEduLightbox(${Number(doc.id)}, ${i})" alt="Adım ${i+1}" class="max-h-[460px] w-auto object-contain rounded-lg border border-slate-300 bg-white shadow-sm cursor-zoom-in" />
+                <span class="text-[11px] text-slate-400 mt-2 no-print">🔍 Fotoğrafı tam ekran büyütmek için üzerine tıklayın</span>
+              </div>
+            ` : ""}
+            <div class="p-4 sm:p-5 bg-white">
+              ${st.desc ? `<div class="text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line border-l-4 border-blue-700 pl-4 py-1">${esc(st.desc)}</div>` : `<div class="text-xs italic text-slate-400">Bu adım için yazılı açıklama girilmemiştir.</div>`}
+            </div>
+          </div>`;
+      }).join("")}
+    </div>
+
+    <div class="mt-8 pt-4 border-t-2 border-slate-300 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>Pres Üretim &amp; Bakım Yönetim Sistemi — Eğitim Dokümanı (${docCode})</span>
+      <span>Sayfa Sonu · Toplam ${steps.length} Adım</span>
+    </div>`;
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function openEduLightbox(docId, stepIdx) {
+  const doc = eduCache[docId];
+  const st = arr(doc?.steps)[stepIdx];
+  if (st && safeImg(st.photo)) openLightbox(st.photo, `${doc.title} — Adım ${stepIdx+1}`, st.desc);
+}
+
+function editCurrentEdu() {
+  if (eduActiveReadId) openEduForm(eduActiveReadId);
+}
+
+async function deleteCurrentEdu() {
+  if (eduActiveReadId) await deleteEduById(eduActiveReadId);
+}
+
+async function deleteEduById(id) {
+  if (!isChief(currentUser)) return toast("Silme yetkisi yalnızca Şef hesabına aittir.", "warn");
+  if (!confirm("Bu eğitim konusunu ve içindeki tüm adımları kalıcı olarak silmek istediğinize emin misiniz?")) return;
+  const { error } = await sb.from("training_guides").delete().eq("id", id);
+  if (error) return toast(friendlyErr(error), "err");
+  delete eduCache[id];
+  toast("Eğitim konusu silindi.");
+  await loadEduList();
+  showEduList();
+}
+
+/* ==================== DİĞER MODÜLLER ==================== */
 function buildDiscButtons() {
   $("discButtons").innerHTML = DISCS.map(d=>`<button type="button" onclick="pickDisc('${d}')" data-disc="${d}" class="disc-card ${d===selDisc?"active":""} py-2.5 rounded-xl border border-slate-300 bg-white font-black text-sm">${d}</button>`).join("");
 }
@@ -872,20 +1293,12 @@ async function saveProd() {
   if (!$("prodDate").value || $("prodQty").value==="" || qty<0) return toast("Tarih ve geçerli üretilen adet girin.", "warn");
   DT_META.forEach(m => { if (Number($(`dtMin-${m.key}`).value) > 0) addDt(m.key); });
   const payload = {
-    log_date: $("prodDate").value,
-    shift: $("prodShift").value,
-    press_name: $("prodPress").value,
-    target_qty: 9300,
-    produced_qty: Math.round(qty),
-    press_downtimes: dtDraft.press,
-    total_press_downtime: dtDraft.press.reduce((s,x)=>s+Number(x.minutes||0),0),
-    glazing_downtimes: dtDraft.glazing,
-    total_glazing_downtime: dtDraft.glazing.reduce((s,x)=>s+Number(x.minutes||0),0),
-    maint_downtimes: dtDraft.maint,
-    total_maint_downtime: dtDraft.maint.reduce((s,x)=>s+Number(x.minutes||0),0),
-    press_photos: photoDraft.press,
-    glazing_photos: photoDraft.glazing,
-    maint_photos: photoDraft.maint
+    log_date: $("prodDate").value, shift: $("prodShift").value, press_name: $("prodPress").value,
+    target_qty: 9300, produced_qty: Math.round(qty),
+    press_downtimes: dtDraft.press, total_press_downtime: dtDraft.press.reduce((s,x)=>s+Number(x.minutes||0),0),
+    glazing_downtimes: dtDraft.glazing, total_glazing_downtime: dtDraft.glazing.reduce((s,x)=>s+Number(x.minutes||0),0),
+    maint_downtimes: dtDraft.maint, total_maint_downtime: dtDraft.maint.reduce((s,x)=>s+Number(x.minutes||0),0),
+    press_photos: photoDraft.press, glazing_photos: photoDraft.glazing, maint_photos: photoDraft.maint
   };
   const { error } = editId.prod
     ? await sb.from("production_logs").update(payload).eq("id", editId.prod)
